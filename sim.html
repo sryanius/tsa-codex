@@ -499,7 +499,7 @@ details.rpb[open]>summary::before{content:"▾ "}
 
   <footer class="foot">
     <p>엔진은 <code>tools/sim/partysim.py</code>(+ 탐색지는 <code>callfarm.py</code>)를 그대로 옮긴 것이고, 같은 씨앗이면 판 기록이 파이썬과 비트까지 같습니다. 시트(능력치)는 <a href="save.html">내 세이브</a> 화면과 같은 식으로 만듭니다.</p>
-    <p>모든 수치는 <b>8.1</b>(versionCode 152) 의 번들과 <code>libil2cpp.so</code> 에서 뽑았습니다.</p>
+    <p>모든 수치는 <b>8.2</b>(versionCode 154) 의 번들과 <code>libil2cpp.so</code> 에서 뽑았습니다.</p>
   </footer>
   <div class="runbar" id="runbar" role="region" aria-label="실행 줄">
     <span class="rbt" id="rbtxt"></span>
@@ -2265,7 +2265,8 @@ details.rpb[open]>summary::before{content:"▾ "}
       }
       s = a.s;
       if (s.rhp && !(a.eff !== null && a.eff.has(52)) && !a.curse) a.hp = Math.min(a.mx, a.hp + s.rhp);
-      if (s.rmp && !a.curse) a.mp = Math.min(a.mpmax, a.mp + s.rmp);
+      // 턴 끝 MP 도 전투 저주(효과 52)면 건너뜀 — BattleTurnProcessor.OnTurnEnd 8.2 0x284CFD0: GetEffect(52) 가 있으면 HP · MP 회복을 둘 다 건너뛴다(2026-11-29)
+      if (s.rmp && !(a.eff !== null && a.eff.has(52)) && !a.curse) a.mp = Math.min(a.mpmax, a.mp + s.rmp);
     }
     for (i = 0; i < this.ms.length; i++) {
       var m = this.ms[i];
@@ -4273,7 +4274,8 @@ return { setCrew: function (c) { CREW = c; }, getCrew: function () { return CREW
       var wandLv = wg && wg.k === "지팡이" ? (wg.lv || 0) : 0;
       var dwarfHp = r.race === "드워프" ? jobs.reduce(function (a, j) { return a + Math.trunc((j.lv || 0) / 10); }, 0) : 0;
       var con = statOf("체력"), def = S.defenseRange(c);
-      // 7.3 Character.AutoHealHp 0x26D93F0: 주직업이 치유사(Job.Kind 0x68 = Priest4)면 레벨 >> 2(레벨 < 4 면 0)를 턴 끝 HP 회복에 더한다 — engine.mjs priestHeal 과 같다
+      // 8.2 Character.AutoHealMp 0x2859E48: 주직업이 치유사(Job.Kind 0x68 = Priest4)면 레벨 >> 2(레벨 < 4 면 0)를 턴 끝 MP 회복에 더한다 — engine.mjs priestHeal 과 같다
+      //   (7.3 ~ 8.1 은 HP 쪽 AutoHealHp 에 있었다 — 8.2 «치유사의 회복이 MP가 아닌 HP로 적용되던 버그를 수정»)
       var priestHeal = function (id, lv) { return id === "Priest4" && lv >= 4 ? lv >> 2 : 0; };
       // 방어구
       var ahp = 0, amp = 0, armor = [];
@@ -4328,7 +4330,7 @@ return { setCrew: function (c) { CREW = c; }, getCrew: function () { return CREW
         defense: { display: def, roll: { min: def[0] - Math.floor(con / 4), max: def[1] - Math.floor(con / 4), con: con, conPart: Math.floor(con / 4) } },
         shieldAvoid: S.shieldAvoid(c), shieldDefense: S.shieldRange(c), magicDefense: S.magicDef(c),
         crit: S.critRate(c), critDefense: S.critDef(c),
-        regenHp: ahp + priestHeal(main, c.mainLv), regenMp: amp,
+        regenHp: ahp, regenMp: amp + priestHeal(main, c.mainLv),
         armor: armor, spells: spells, spellsOn: on, spellsBoss: bossOnly,
         preset: preset, warnings: warnings, errors: errors, defaulted: defaulted
       };
