@@ -1292,20 +1292,27 @@ function statHTML(){
   if(plan.total>0){
     // 은퇴 보너스(원리 §12) — 은퇴자 중 최고 직업 레벨이 «지금 주직업 레벨» 보다 높은 사람 1명당 +5%, 최대 +150%
     //   (Character.AddAdventureExp 0x26D61D8 → GameSettings.GetRetireCharacterExpBonusPercent(MainJob.level) · 상수 5 · 150 = .cctor 0x27B6614~0x27B6624)
-    var hrs = sc.xph>0 ? plan.total/(sc.xph*(1+(sc.rb||0)/100)) : 0;
+    //   보너스는 받는 경험치에 곱해진다 — 레벨이 오르며 조건을 넘는 은퇴자 수가 바뀌지만 여기서는 한 값(sc.rb)으로 퉁친다(제작자 2026-12-02)
+    var rbF = 1+(sc.rb||0)/100;
+    var earn = function(x){ return Math.ceil(x/rbF); };     // 보너스가 붙기 전에 벌어야 할 경험치
+    var hrs = sc.xph>0 ? plan.total/(sc.xph*rbF) : 0;
     expBlock='<div class="blk"><h4>여기까지 올리는 데 드는 경험치</h4>'
       + '<p class="meta" style="margin:0 0 6px">싼 순서가 <b>이 차례</b>입니다 — 주직업을 이 순서로 바꿔 가며 올리세요.</p><ol class="explist">'
       + plan.rows.map(function(r){
           var j=D.jobs.filter(function(x){ return x.i===r.i; })[0];
           return '<li><b>'+esc(j?j.n:r.i)+'</b>'+(r.main?' <span class="meta">(끝 주직업)</span>':'')
             +'<span class="meta"> — Lv'+r.from+' → '+r.to+' · '
-            +Math.round(r.cost).toLocaleString()+' 경험치</span></li>'; }).join("")
+            +Math.round(r.cost).toLocaleString()+' 경험치'
+            +(sc.rb>0 ? ' &rarr; 보너스 적용 <b>'+earn(r.cost).toLocaleString()+'</b>' : '')+'</span></li>'; }).join("")
       + '</ol>'
-      + '<div class="sumline">합계 <b>'+Math.round(plan.total).toLocaleString()+'</b> 경험치</div>'
+      + '<div class="sumline">합계 <b>'+Math.round(plan.total).toLocaleString()+'</b> 경험치'
+      + (sc.rb>0 ? ' <span class="meta">&rarr; 은퇴 보너스 '+sc.rb+'% 면</span> <b>'+earn(plan.total).toLocaleString()+'</b> <span class="meta">만 벌면 됩니다</span>' : '')
+      + '</div>'
+      + '<div class="crow"><span class="lvlabel">은퇴 보너스</span>'
+      + '<label class="lvin"><input type="number" min="0" max="150" step="5" id="sc-rb" value="'+(sc.rb||"")+'" placeholder="0">%</label>'
+      + '<span class="meta">받는 경험치에 곱해집니다 &mdash; 은퇴자 1명당 +5%, 최대 150%. 레벨마다 조금씩 달라지지만 여기서는 한 값으로 셉니다.</span></div>'
       + '<div class="crow"><span class="lvlabel">시간당 경험치</span>'
       + '<label class="lvin"><input type="number" min="0" step="1000" id="sc-xph" class="wide" value="'+(sc.xph||"")+'" placeholder="50000"></label>'
-      + '<span class="lvlabel">은퇴 보너스</span>'
-      + '<label class="lvin"><input type="number" min="0" max="150" step="5" id="sc-rb" value="'+(sc.rb||"")+'" placeholder="0">%</label>'
       + (hrs>0 ? '<span class="meta">→ 게임 안 모험 시간 약 <b>'+(hrs<48 ? hrs.toFixed(1)+'시간' : (hrs/24).toFixed(1)+'일')+'</b>'+(hrs>=48 ? ' (24시간 판 '+Math.ceil(hrs/24)+'번)' : '')+'</span>'
                : '<span class="meta">넣으면 걸리는 시간을 계산합니다</span>')
       + '<div class="meta" style="flex-basis:100%">시간당 경험치는 <b>키우는 용병 한 명이 받는 몫</b>(파티 전체 ÷ 살아 있는 인원)을 넣으세요 &mdash; 세이브 실측으로 도르감 단도 유적 2인 쩔이 한 명당 약 21,000(은퇴 보너스 빼고)입니다.</div>'
@@ -1313,7 +1320,7 @@ function statHTML(){
       + '<details class="fine"><summary>어떤 순서로 올린다고 보았나</summary>'
       + '<p>경험치는 <b>지금 지정한 주직업 하나에만</b> 들어갑니다 (<code>Character.GetExpToNextLevel</code> 이 <code>MainJob()</code> 만 봅니다). 그래서 올리는 <b>차례를 내가 고를 수 있고</b>, 한 레벨의 값이 <code>(레벨+1)^2.5 × 1.05^(다른 직업 레벨 합)</code> 이라 차례에 따라 총합이 열 배 넘게 벌어집니다. <b>«다른 직업 레벨 합» 에는 지금 이미 가진 레벨도 들어갑니다</b> &mdash; 다 키운 용병에 직업을 새로 붙이면 그만큼 비쌉니다.</p>'
       + '<p>한 직업을 쭉 올리는 동안 «다른 직업 합» 은 안 변하므로, 그 직업이 치르는 값은 <code>S × 1.05^(먼저 끝낸 레벨 수)</code> 입니다. 여기서 <b>가장 싼 차례가 정확히 정해집니다</b> &mdash; <code>S ÷ (1.05^레벨수 − 1)</code> 이 큰 직업부터. <b>«싼 한 칸부터» 집어 가는 방식은 오히려 가장 비쌉니다</b> (비싼 레벨을 지수가 다 오른 뒤로 미루게 됩니다).</p>'
-      + '<p><b>은퇴 보너스</b>는 은퇴자 중 최고 직업 레벨이 <b>지금 주직업 레벨</b>보다 높은 사람 1명당 +5%, 최대 +150% 입니다(<a href="notes.html#fac">원리 &sect;12</a>). 새 직업을 낮은 레벨부터 올릴 때는 은퇴자 거의 전원이 조건을 넘어서 걸리는 시간이 2.5분의 1 이 됩니다 &mdash; 위 «은퇴 보너스» 칸에 넣으면 시간에 반영합니다.</p>'
+      + '<p><b>은퇴 보너스</b>는 은퇴자 중 최고 직업 레벨이 <b>지금 주직업 레벨</b>보다 높은 사람 1명당 +5%, 최대 +150% 입니다(<a href="notes.html#fac">원리 &sect;12</a>). 새 직업을 낮은 레벨부터 올릴 때는 은퇴자 거의 전원이 조건을 넘어서 걸리는 시간이 2.5분의 1 이 됩니다 &mdash; 위 «은퇴 보너스» 칸에 퍼센트 하나를 넣으면 직업별 경험치 · 합계 · 시간에 그대로 적용합니다(주직업 레벨이 오르며 조건을 넘는 은퇴자 수가 줄어드는 것은 따지지 않습니다).</p>'
       + '<p><b>현자와 모험가는 «다른 직업 레벨 합» 에 안 들어갑니다</b> — 올려도 나머지를 비싸게 만들지 않습니다. 그리고 <b>현자 · 모험가 자신을 올릴 때는 배율이 아예 없어서 언제 올려도 같은 값</b>입니다(<code>SumOtherJobLevels</code> 가 주직업이 현자 · 모험가면 0).</p></details>'
       + '</div>';
   }
