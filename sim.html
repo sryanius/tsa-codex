@@ -3363,7 +3363,7 @@ details.rpb[open]>summary::before{content:"▾ "}
       return { id: q.id, n: q.name, stage: q.stage, lv: q.lv, max: q.maxAddLevel, region: q.region, town: q.town, cave: q.cave, min: Math.round(q.ticks / 6) };
     });
     var cs = PS.caves(D).map(function (c) {
-      return { id: c.id, n: c.name, lv: c.lv, region: c.region, terrain: c.terrainName, call: c.hasCall, nw: c.nWander, nt: c.nTraps };
+      return { id: c.id, n: c.name, lv: c.lv, region: c.region, terrain: c.terrainName, tk: c.terrain, call: c.hasCall, nw: c.nWander, nt: c.nTraps };
     });
     return { quests: qs, caves: cs };
   }
@@ -4835,9 +4835,11 @@ function renderTarget(){
     h+=listBox();
     var cur=QBY[S.questId];
     if(cur){
+      var sa=showAdd(cur), cv=CBY[cur.cave];
       h+='<div class="crow" style="margin-top:12px"><span class="lvlabel">추가 레벨</span><select data-act="add" aria-label="추가 레벨">';
-      for(var a=0;a<=cur.max;a++) h+='<option value="'+a+'"'+(a===S.add?' selected':'')+'>+'+a+(a===0?' (첫 클리어)':(a===cur.max?' (최대 · 반복)':''))+'</option>';
-      h+='</select><span class="hint">반복할수록 의뢰 레벨이 오릅니다 — 이 의뢰는 최대 +'+cur.max+'.</span></div>';
+      for(var a=0;a<=cur.max;a++) h+='<option value="'+a+'"'+(a===S.add?' selected':'')+'>+'+a+(a===0?' (첫 클리어)':(a===cur.max?' (최대 · 반복)':''))+' · 게임 화면 Lv '+(cur.lv+a+sa)+'</option>';
+      h+='</select><span class="hint">반복할수록 의뢰 레벨이 오릅니다 — 이 의뢰는 최대 +'+cur.max+'. 게임 의뢰 창에 보이는 레벨과 같은 줄을 고르면 됩니다.'+
+        (sa?' <b>게임 화면에 1 높게 보이는 의뢰입니다</b> — 가는 곳('+esc(cv.n)+')이 «'+esc(cv.terrain)+'» 지형이라 화면 숫자만 올라가고, 판정에 쓰는 레벨은 Lv '+cur.lv+' 부터입니다(<a href="notes.html#showlevel">원리</a>).':'')+'</span></div>';
     }
   } else {
     h+='<div class="crow"><span class="lvlabel">지역</span><button type="button" class="chip" data-act="region" data-v="0" aria-pressed="'+(S.region===0)+'">전체</button>';
@@ -4858,7 +4860,8 @@ function targetListHTML(){
       var hz=questHazard(q.id), lk=isLockedRegion(q.region);
       return '<div class="row'+(q.id===S.questId?' on':'')+(lk?' locked':'')+'" data-act="pickq" data-v="'+esc(q.id)+'" tabindex="0">'+
         '<div class="nm"><b>'+(hz.rule?tagH("t-warn", ruleText(hz.rule)):'')+(lk?'<i class="lock">잠김</i> ':'')+esc(q.n)+'</b><span>'+esc(q.town||"?")+' · '+esc(regionName(q.region))+
-        (hz.ghost.length?' · 물리 무효':'')+(hz.charm.length?' · 매혹':'')+'</span></div>'+
+        (hz.ghost.length?' · 물리 무효':'')+(hz.charm.length?' · 매혹':'')+
+        (showAdd(q)?' · 게임 화면 Lv '+(q.lv+1)+(q.max?'~'+(q.lv+q.max+1):''):'')+'</span></div>'+
         '<div class="num">Lv '+q.lv+(q.max?' <span class="dim">+'+q.max+'</span>':'')+'</div></div>';
     });
   }
@@ -4878,8 +4881,12 @@ function listHTML(items, row){
   h+='<p class="hint" style="margin:6px 0 0">'+items.length+'개</p>';
   return h;
 }
+/* 게임 화면의 의뢰 레벨 — 가는 곳 지형이 «이동 곤란»(1) · «매우 곤란»(2)이면 게임은 1 높게 보인다(Quest.ShowLevel 0x28A9C10 · 8.2).
+   화면 숫자만 그렇고 판정은 그대로다(Quest.Level) — 시뮬이 돌리는 값은 q.lv + 추가 레벨. 원리 #showlevel.
+   2026-12-06 길드원이 «게임은 Lv 7 인데 시뮬은 Lv 6» 을 보고 +1 로 돌리려 했다 — 그래서 게임 화면 숫자를 같이 보인다. */
+function showAdd(q){ var c=q && CBY[q.cave]; return (c && (c.tk===1 || c.tk===2)) ? 1 : 0; }
 function targetLabel(){
-  if(S.mode==="quest"){ var q=QBY[S.questId]; return q ? q.n+" · Lv "+q.lv+(S.add?" +"+S.add:"") : ""; }
+  if(S.mode==="quest"){ var q=QBY[S.questId], sa=showAdd(q); return q ? q.n+" · Lv "+q.lv+(S.add?" +"+S.add:"")+(sa?" · 게임 화면 Lv "+(q.lv+S.add+sa):"") : ""; }
   var c=CBY[S.caveKey]; return c ? c.n+" · Lv "+c.lv+" · "+S.hours+"시간" : "";
 }
 
