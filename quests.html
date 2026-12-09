@@ -358,7 +358,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.row:focus-visible
 .chain.traps .tsn{font-weight:500;font-size:13.5px;color:var(--ink)}
 .chain.traps .tsm{font-size:11.5px;color:var(--muted)}
 .chain.traps .tbody{padding:0 0 8px 16px}
-.chain.traps .trapnote .chestnote{margin:6px 0 0}
+.chain.chest .cellhelp .chestnote{margin:6px 0 0}   /* 접힌 «판정 방식» 안 — 금고 · 함정 칸 공통 */
 @media (prefers-reduced-motion:reduce){ .chain.traps .tsum::before{transition:none} }
 .num.rep.minus{color:var(--f-heal);font-weight:600}
 .num.rep.plus{color:var(--f-lodge)}
@@ -1094,7 +1094,7 @@ function specHTML(x){
   var t3 = specRow('골드 · 경험치', x.gd.toLocaleString()+'G · '+x.xp.toLocaleString()+'xp')
     + (x.fg ? specRow('줍는 골드', fgSum(x).toLocaleString()+'G <span class="sm">'+x.fg.length+'건</span>') : '')
     + specRow('평판', (x.rp>0?"+":"")+x.rp)
-    + specRow('반복 보정', '+3 이면 2배 <span class="sm">×(1 + N÷3)</span>')
+    + specRow('반복 보정', '+3 이면 2배 <span class="sm">×(1 + N / 3)</span>')
     + ((x.cc!=null) ? specRow('세이브 기록', ((x.cc||0)>0?'클리어 '+x.cc+'회':'미클리어')+' <span class="sm">status '+(x.st==null?'-':x.st)+'</span>') : '')
     + specRow('내부 ID', '<span class="mono">'+esc(x.i)+'</span>');
   return '<div class="spec">'
@@ -1111,8 +1111,8 @@ function cellHelp(x){
       ? '<li><b>카운터</b> 1회성 — 한 번 깨면 다시 안 뜹니다</li>'
       : '<li><b>카운터</b> «남은 / 총» — 깨거나 기한이 지나 내려가면 총('+x.si+')부터 다시 셉니다. 그 마을이 갱신될 때 판정을 통과할 때마다 1씩 줄고, <b>0 이하가 되는 그 통과</b>에 뜹니다 &mdash; 그래서 남은 0 이어도 판정을 한 번은 통과해야 하고, 남은 0 · 1 은 둘 다 다음 통과에 뜹니다. 남은 값은 세이브를 넣었을 때만 나옵니다</li>')
     + '<li><b>빈도</b> 그 마을이 갱신될 때 이 확률로 판정을 통과합니다(통과해야 카운터가 줄어듦). 갱신 = 하루 한 번 로그인 보너스(모든 마을) + 그 마을 게시판의 갱신 버튼</li>'
-    + (o ? '<li><b>'+(x.si>=99?'처음 뜨기까지':'다시 뜨기까지')+'</b> 남은 카운터 ÷ 통과율 = 평균 갱신 수(가득 찼으면 '+o.n+' ÷ '+(o.p*100).toFixed(0)+'%). 로그인 보너스만이면 그 수만큼 날이 걸리고, <b>이 마을 게시판의 갱신 버튼</b>을 누르면 누를 때마다 한 번씩 더 굴러갑니다</li>' : '')
-    + '<li><b>보상</b> 반복 보정 +N 이면 골드 · 경험치 ×(1 + N÷3) — +3 이면 2배. 경험치는 실패 · 후퇴면 절반, 살아 있는 인원으로 나눔</li>'
+    + (o ? '<li><b>'+(x.si>=99?'처음 뜨기까지':'다시 뜨기까지')+'</b> 남은 카운터 / 통과율 = 평균 갱신 수(가득 찼으면 '+o.n+' / '+(o.p*100).toFixed(0)+'%). 로그인 보너스만이면 그 수만큼 날이 걸리고, <b>이 마을 게시판의 갱신 버튼</b>을 누르면 누를 때마다 한 번씩 더 굴러갑니다</li>' : '')
+    + '<li><b>보상</b> 반복 보정 +N 이면 골드 · 경험치 ×(1 + N / 3) — +3 이면 2배. 경험치는 실패 · 후퇴면 절반, 살아 있는 인원으로 나눔</li>'
     + '<li><b>등장 조건</b> 선행 · 탐색지 · 평판 · 깬 수가 안 맞는 동안은 판정을 안 굴려 카운터가 멈춥니다(<a href="notes.html#counter">원리 §9</a>)</li>'
     + '</ul></details>';
 }
@@ -1308,7 +1308,7 @@ function appearChecks(c, lv){
   if(c.cn && c.cn.length){
     var b=(!isNever(cx) && cx && CH.condLeader(cx)) ? bestLeader(c, lv, fq[0]) : null;
     out.push(chkLine('조건', c.cn.map(esc).join(" · ")
-      + (b? ' — <b>리더가 강할수록 덜 뜹니다</b>: 현자 레벨 + 통찰÷6 이 '+b.at+' 근처인 리더일 때 가장 잘 뜸(최대 '+pct(b.p)+')' : ''), ""));
+      + (b? ' — <b>리더가 강할수록 덜 뜹니다</b>: 현자 레벨 + (통찰 / 6) 이 '+b.at+' 근처인 리더일 때 가장 잘 뜸(최대 '+pct(b.p)+')' : ''), ""));
   }
   return out;
 }
@@ -1345,14 +1345,18 @@ function chestHTML(x){
   if(!x.ch || !x.ch.length) return "";
   /* 내 도둑 목록은 안 적는다 — 상자가 너무 길어졌다(2026-10-09 제작자: «내 용병 부분은 빼자 · 하단에 확률만»).
      세이브는 있는데 도둑 요약이 아직 없을 때만 한 줄로 알린다. */
-  var mine = (!THIEVES && hasCrew()) ? '<span class="thlist">내 세이브 화면을 한 번 열면 금고마다 내 도둑별 확률이 나옵니다.</span>' : "";
-  return '<div class="chain chest"><h4>보물금고 · 습득물 '+x.ch.length+'건</h4>'
-    + '<p class="cmeta chestnote">확정 = <b>도둑 레벨 + 스탯 ÷ 6</b> 이 그 숫자 이상(발견은 통찰 · 해제는 재주, 스탯은 직업·장비 합친 값) · '
+  var mine = (!THIEVES && hasCrew()) ? '내 세이브 화면을 한 번 열면 금고마다 내 도둑별 확률이 나옵니다.'
+           : (THIEVES && !LEADERS ? '내 세이브 화면을 한 번 더 열면 리더 후보별 등장 확률이 나옵니다.' : "");
+  /* 긴 판정 설명은 목록 아래에 접어 둔다(2026-12-09 제작자 «응 금고도 접자») — 함정 칸과 같은 꼴.
+     세이브 안내 한 줄은 접으면 못 보니 목록 위에 남긴다. 나누기는 «(스탯 / 6)» 꼴 — 작은 글씨에서 «÷» 가 안 보였다(같은 날). */
+  var note = '<details class="cellhelp"><summary>판정 방식 <span class="hint">— 눌러서 펼치기</span></summary>'
+    + '<p class="cmeta chestnote">확정 = <b>도둑 레벨 + (스탯 / 6)</b> 이 그 숫자 이상(발견은 통찰 · 해제는 재주, 스탯은 직업·장비 합친 값) · '
     + '모자라도 4 모자라면 93% · 8 이면 66% · 12 면 29% — 파티원 중 한 명만 되면 됩니다(<a href="notes.html#check">원리 §8</a>)'
     + ' · 발견은 <b>리더</b>면 성격 보너스('+leadTxt()+')를 더 받습니다'+(THIEVES? ' — 도둑 옆 «(리더 N%)»' : '')
-    + ' · <b>등장</b>은 그보다 먼저 — 리더의 <b>현자 레벨 + 통찰 ÷ 6</b> 이 «등장» 숫자 이상이면 확정이고, 빈도가 «항상» 이 아니면 그 몫이 곱해집니다(<a href="notes.html#event">원리 §10</a>)'
-    + (THIEVES && !LEADERS ? ' — 내 세이브 화면을 한 번 더 열면 리더 후보별 등장 확률이 나옵니다' : '')
-    + mine+'</p><ul>'
+    + ' · <b>등장</b>은 그보다 먼저 — 리더의 <b>현자 레벨 + (통찰 / 6)</b> 이 «등장» 숫자 이상이면 확정이고, 빈도가 «항상» 이 아니면 그 몫이 곱해집니다(<a href="notes.html#event">원리 §10</a>)</p></details>';
+  return '<div class="chain chest"><h4>보물금고 · 습득물 '+x.ch.length+'건</h4>'
+    + (mine ? '<p class="cmeta chestnote">'+mine+'</p>' : "")
+    + '<ul>'
     + x.ch.map(function(c){
         var it = c.item ? itemOf(c.item) : null;
         /* 이름을 도감으로 건다. ?q= 로 한 줄만 걸리면 도감이 그 줄을 펼쳐 준다. */
@@ -1388,7 +1392,7 @@ function chestHTML(x){
           + (line? '<span class="cmeta ispec">'+line+'</span>' : "")
           + itemSp(it)
           + '<span class="cmeta">'+bits.join(" · ")+'</span>'+checks.join("")+calc+'</li>'; }).join("")
-    + '</ul></div>';
+    + '</ul>'+note+'</div>';
 }
 
 /* ── 의뢰 도중의 함정(이벤트 Trap 80) — 2026-12-09 길드원이 «실네 외곽 동굴의 돌괴물 조사» 1시간 20분에 수면 함정(현자 담당)으로 전멸했는데
@@ -1415,10 +1419,10 @@ function trapMonN(t){ return (t.mon||[]).reduce(function(a,m){ return a+m[2]; },
 function trapLine(e, lv){
   var t=TRAPS[e.t]; if(!t) return "";
   var job=TJOB[t.j]||"?", line=lv+(t.lv||0)+9, base=lv+(t.lv||0), mons=trapMons(t), nmon=trapMonN(t), checks=[];
-  checks.push(chkLine('알아채기 '+line, esc(job)+' 레벨 + 통찰 ÷ 6 이 '+line+' 이상이면 확정', ""));
-  if(t.tg===3) checks.push(chkLine('해제 '+line, '알아챈 뒤 한 번 더 — '+esc(job)+' 레벨 + '+(t.k===1?'재주':'통찰')+' ÷ 6 이 '+line+' 이상이면 확정(리더 보너스 없음) · 못 풀면 발동', ""));
-  if(t.k===1) checks.push(chkLine('맞으면', (t.all?'<b>전원</b>이':'무작위 한 명이')+' 피해 <b>'+(base+(t.dmg||0))+'</b> − 주직업 레벨 ÷ 2 − 체력 ÷ 6 (최소 1)', ""));
-  else checks.push(chkLine('맞으면', (t.all?'<b>전원</b>이 각자':'무작위 한 명이')+' 판정: 주직업 레벨 + 체력 ÷ 6 이 '+(base+3)+' 이하면 반드시 걸리고 · '+(base+13)+'~'+(base+14)+' 이면 반반 · '+(base+24)+' 이상이면 안 걸림'
+  checks.push(chkLine('알아채기 '+line, esc(job)+' 레벨 + (통찰 / 6) 이 '+line+' 이상이면 확정', ""));
+  if(t.tg===3) checks.push(chkLine('해제 '+line, '알아챈 뒤 한 번 더 — '+esc(job)+' 레벨 + ('+(t.k===1?'재주':'통찰')+' / 6) 이 '+line+' 이상이면 확정(리더 보너스 없음) · 못 풀면 발동', ""));
+  if(t.k===1) checks.push(chkLine('맞으면', (t.all?'<b>전원</b>이':'무작위 한 명이')+' 피해 <b>'+(base+(t.dmg||0))+'</b> − (주직업 레벨 / 2) − (체력 / 6) · 최소 1', ""));
+  else checks.push(chkLine('맞으면', (t.all?'<b>전원</b>이 각자':'무작위 한 명이')+' 판정: 주직업 레벨 + (체력 / 6) 이 '+(base+3)+' 이하면 반드시 걸리고 · '+(base+13)+'~'+(base+14)+' 이면 반반 · '+(base+24)+' 이상이면 안 걸림'
     + (t.k===21 && mons ? ' · 걸린 채로 아래 전투' : ''), ""));
   if(mons) checks.push(chkLine('전투', '발동하면 '+mons+' — 알아채면 싸우지 않습니다', ""));
   if(e.ls||e.le){
@@ -1441,7 +1445,7 @@ function trapHTML(x){
   return '<div class="chain chest traps"><h4>함정 '+x.tr.length+'건'+(who?' — '+esc(who):'')+'<span class="tip">줄을 누르면 판정이 펼쳐집니다</span></h4><ul>'
     + x.tr.map(function(e){ return trapLine(e, lv); }).join("")
     + '</ul><details class="cellhelp trapnote"><summary>판정 방식 <span class="hint">— 눌러서 펼치기</span></summary>'
-    + '<p class="cmeta chestnote">정해진 시각에 파티원이 한 명씩 굴려 <b>한 명만 알아채면 그냥 지나갑니다</b> · 확정 = <b>담당 직업 레벨 + 통찰 ÷ 6</b> 이 «알아채기» 숫자 이상(97% — 나머지는 대실패) · '
+    + '<p class="cmeta chestnote">정해진 시각에 파티원이 한 명씩 굴려 <b>한 명만 알아채면 그냥 지나갑니다</b> · 확정 = <b>담당 직업 레벨 + (통찰 / 6)</b> 이 «알아채기» 숫자 이상(97% — 나머지는 대실패) · '
     + '모자라도 4 모자라면 93% · 8 이면 66% · 12 면 29% · <b>담당 직업이 없는 사람은 사실상 못 알아챕니다</b>(<a href="notes.html#trapdet">원리</a>)'
     + ' · <b>리더</b>면 성격 보너스('+leadTxt()+')를 더 받습니다 · 따옴표 안 글은 발동했을 때 모험 기록에 뜨는 첫 줄입니다</p></details></div>';
 }
@@ -1487,13 +1491,13 @@ function guildView(rows){
     +'<p>도시 게시판 밖에서 뜨고, <b>길드원이 한 명씩 등록</b>해 한 명 이상 모이면 출발합니다. '
     +'모험 기록은 기기 세이브가 아니라 길드 서버에 남아(GuildEvent) 진행도 집계에서는 빠집니다.</p>'
     +'<p><b>출발시키는 사람이 모인 캐릭터 중 리더를 고릅니다</b>(Party.CreatebyGuild). 금고 · 습득물의 <b>등장 판정(통찰 사건)은 리더 혼자 굴리므로</b> '
-    +'현자 레벨이 높은 캐릭터를 리더로 고르세요 &mdash; 현자가 없으면 통찰÷6 만 남아 레벨 높은 의뢰의 통찰 금고는 거의 안 뜹니다. 발견 · 해제는 모인 사람 모두가 차례로 굴립니다. '
+    +'현자 레벨이 높은 캐릭터를 리더로 고르세요 &mdash; 현자가 없으면 (통찰 / 6)만 남아 레벨 높은 의뢰의 통찰 금고는 거의 안 뜹니다. 발견 · 해제는 모인 사람 모두가 차례로 굴립니다. '
     +'반복 보정은 없습니다(매번 새 의뢰).</p>'
     /* 2026-10-27 제작자 «26렙 길드퀘 성인의 도끼는 자주 나오는데 암숨의 법복은 길드원도 못 먹어 봤다» — RunQuest 를 다시 읽고 고침(full/questcond.py · 원리 §10) */
     +'<p><b>예외 &mdash; 같은 시각에 금고 둘이 걸린 의뢰 다섯</b>(Lv10 · 15 · 21 · 22 · 26): 두 번째 금고가 «첫 금고가 안 나왔으면» 조건(noKey)을 달고 같은 시각에 있어서, '
     +'게임은 조건 달린 쪽을 <b>빈도 굴림 전에 먼저</b> 뽑습니다. 리더가 그쪽 통찰 판정을 이기면 첫 금고는 굴려 보지도 못하므로 '
     +'<b>리더가 강할수록 첫 금고는 덜 뜹니다</b>(Lv26 이면 암숨의 법복이 첫 금고 · 성인의 도끼가 먼저 뽑히는 쪽). '
-    +'첫 금고는 리더의 현자 레벨 + 통찰÷6 이 의뢰 레벨 근처일 때 가장 잘 뜨고, 그래도 판당 최대 6~12% 입니다. '
+    +'첫 금고는 리더의 현자 레벨 + (통찰 / 6) 이 의뢰 레벨 근처일 때 가장 잘 뜨고, 그래도 판당 최대 6~12% 입니다. '
     +'이 밖에 «앞 금고가 안 떴을 때만» 그 바로 뒤(10초~1분 40초)에 뜨는 금고가 18개 의뢰에 있습니다 &mdash; 의뢰마다 금고 칸의 <b>조건</b> 줄에 나옵니다.</p>'
     +'<p>길드 이벤트 화면의 캐릭터 아래 네 숫자는 위에서부터 <b>도둑 · 레인저 · 현자 레벨</b>과 <b>통찰</b>입니다(LeaderImageParts — GetJobLevel 200 · 201 · 202 · Insight). '
     +'금고 발견 · 해제(도둑) · 함정 탐지(레인저 · 도둑 · 현자) · 등장 판정(리더의 현자 + 통찰)에 쓰이는 값입니다.</p>'
