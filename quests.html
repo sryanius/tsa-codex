@@ -343,6 +343,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,.row:focus-visible
 .tag{font-style:normal;font-size:10px;font-weight:600;border:1px solid currentColor;
   border-radius:4px;padding:0 4px;margin-right:5px;vertical-align:1px}
 .t-chest{color:var(--f-vault)} .t-find{color:var(--f-lodge)}
+.t-tj200{color:var(--f-ware)} .t-tj201{color:var(--f-lodge)} .t-tj202{color:var(--f-arch)}   /* 함정 담당 — 도둑 · 레인저 · 현자 */
+.chain.traps .tmsg{display:block;margin-top:2px;font-style:italic}
 .num.rep.minus{color:var(--f-heal);font-weight:600}
 .num.rep.plus{color:var(--f-lodge)}
 .chain{margin:16px 0 0;padding:12px 15px;background:var(--surface);
@@ -901,7 +903,7 @@ function match(x){
   if(state.q){
     var s=state.q.toLowerCase();
     var hay=(x.n+" "+x.o+" "+x.d+" "+x.p+" "+x.t+" "+x.i+" "+(x.u||"")+" "+(x.g||"")+" "+(x.rw||"")
-             +" "+monNames(x)+" "+(x.ch||[]).map(function(c){ return c.item||""; }).join(" ")).toLowerCase();
+             +" "+monNames(x)+" "+trapWords(x)+" "+(x.ch||[]).map(function(c){ return c.item||""; }).join(" ")).toLowerCase();
     if(hay.indexOf(s)<0) return false;
   }
   return true;
@@ -1023,6 +1025,7 @@ function detailHTML(x){
     + cellHelp(x)
     + rewardCell(x)
     + monHTML(x)
+    + trapHTML(x)
     + chestHTML(x)
     + goldHTML(x)
     + chain
@@ -1370,6 +1373,58 @@ function chestHTML(x){
           + (line? '<span class="cmeta ispec">'+line+'</span>' : "")
           + itemSp(it)
           + '<span class="cmeta">'+bits.join(" · ")+'</span>'+checks.join("")+calc+'</li>'; }).join("")
+    + '</ul></div>';
+}
+
+/* ── 의뢰 도중의 함정(이벤트 Trap 80) — 2026-12-09 길드원이 «실네 외곽 동굴의 돌괴물 조사» 1시간 20분에 수면 함정(현자 담당)으로 전멸했는데
+   색인에는 금고에 딸린 함정(«함정 있음»)만 있었다. x.tr = [{at 분, t 함정 이름, (fq · ins · ai · ls/le · cx · cn)}] · D.traps[이름] =
+   {j 담당 · k 종류 · all 전원 · tg 3 해제까지 · lv 함정 레벨 · dmg 추가 피해 · ef 상태이상 · cd 후유증 · mon [[이름, 레벨, 수(, 추가 레벨)]] · msg 발동 글}.
+   숫자는 시뮬 엔진과 같은 식(simweb/partysim.js trap · trap_ap — Trap.ActionPoint):
+     알아채기 · 해제  주사위 + 담당 레벨 + ⌊통찰(해제 — 피해 함정은 재주) ÷ 6⌋ ≥ 함정 레벨 + 의뢰 레벨 + 주사위 → 확정선 = 의뢰 레벨 + 함정 레벨 + 9 (원리 #trapdet)
+     피해(k 1)        함정 레벨 + 추가 피해 + 의뢰 레벨 − ⌊주직업 레벨 ÷ 2⌋ − ⌊체력 ÷ 6⌋ (최소 1)
+     후유증 · 상태이상 함정 레벨 + 의뢰 레벨 + 주사위 넷 − 주직업 레벨 − ⌊체력 ÷ 6⌋ ≥ 1 이면 걸림 → 합이 +3 이하면 반드시 · +13 이면 56% · +14 면 44% · +24 이상이면 안 걸림
+   이 숫자들(9 · 3 · 13 · 24)은 trapcheck.mjs 가 엔진 식에서 다시 계산해 견준다. */
+var TRAPS=D.traps||{}, TJOB={200:"도둑", 201:"레인저", 202:"현자"};
+function trapWhat(t){ return t.k===1 ? "피해"+(t.dmg?" +"+t.dmg:"") : (t.k===20 ? "후유증"+(t.cd?" · "+t.cd:"") : (t.ef||"상태이상")); }
+function trapWords(x){
+  var w={}; (x.tr||[]).forEach(function(e){ var t=TRAPS[e.t]; if(!t) return; w[(TJOB[t.j]||"")+" 함정"]=1; w[trapWhat(t)]=1; (t.mon||[]).forEach(function(m){ w[m[0]]=1; }); });
+  return Object.keys(w).join(" ");
+}
+function trapWhen(e){ return (e.ls||e.le) ? '시작 '+hhmm(e.ls||0)+' ~ '+hhmm(e.le||0)+' 사이' : '시작 '+hhmm(e.at)+' 후'; }
+function trapMons(t){
+  return (t.mon||[]).map(function(m){
+    return '<a class="ilink" href="codex.html?v=mon&q='+encodeURIComponent(m[0])+'">'+esc(m[0])+'</a> Lv'+m[1]+(m[3]?'+'+m[3]:'')+(m[2]>1?' ×'+m[2]:''); }).join(" · ");
+}
+function trapLine(e, lv){
+  var t=TRAPS[e.t]; if(!t) return "";
+  var job=TJOB[t.j]||"?", line=lv+(t.lv||0)+9, base=lv+(t.lv||0), mons=trapMons(t), checks=[];
+  checks.push(chkLine('알아채기 '+line, esc(job)+' 레벨 + 통찰 ÷ 6 이 '+line+' 이상이면 확정', ""));
+  if(t.tg===3) checks.push(chkLine('해제 '+line, '알아챈 뒤 한 번 더 — '+esc(job)+' 레벨 + '+(t.k===1?'재주':'통찰')+' ÷ 6 이 '+line+' 이상이면 확정(리더 보너스 없음) · 못 풀면 발동', ""));
+  if(t.k===1) checks.push(chkLine('맞으면', (t.all?'<b>전원</b>이':'무작위 한 명이')+' 피해 <b>'+(base+(t.dmg||0))+'</b> − 주직업 레벨 ÷ 2 − 체력 ÷ 6 (최소 1)', ""));
+  else checks.push(chkLine('맞으면', (t.all?'<b>전원</b>이 각자':'무작위 한 명이')+' 판정: 주직업 레벨 + 체력 ÷ 6 이 '+(base+3)+' 이하면 반드시 걸리고 · '+(base+13)+'~'+(base+14)+' 이면 반반 · '+(base+24)+' 이상이면 안 걸림'
+    + (t.k===21 && mons ? ' · 걸린 채로 아래 전투' : ''), ""));
+  if(mons) checks.push(chkLine('전투', '발동하면 '+mons+' — 알아채면 싸우지 않습니다', ""));
+  if(e.ls||e.le){
+    var fq=freqOf(e);
+    checks.push(chkLine('등장', '이 시간대 내내 뜰 수 있음'+(fq[0]<1?' · 빈도 «'+fq[1]+'»':''), ""));
+    if(e.cn && e.cn.length) checks.push(chkLine('조건', e.cn.map(esc).join(" · "), ""));
+  }
+  else if(e.fq||e.ins||e.cx||e.cn) checks=checks.concat(appearChecks(e, lv));
+  return '<li><b><em class="tag t-tj'+t.j+'">'+esc(job)+'</em>'+esc(trapWhat(t))+(t.all?' · 전원':'')+'</b>'
+    + '<span class="cmeta">'+esc(trapWhen(e))+'</span>'
+    + (t.msg ? '<span class="cmeta tmsg">«'+esc(t.msg.split("%1").join("동료"))+'»</span>' : "")
+    + checks.join("")+'</li>';
+}
+function trapHTML(x){
+  if(!x.tr || !x.tr.length) return "";
+  var lv=curLv(x)[0], by={};
+  x.tr.forEach(function(e){ var t=TRAPS[e.t]; if(t) by[TJOB[t.j]||"?"]=(by[TJOB[t.j]||"?"]||0)+1; });
+  var who=["도둑","레인저","현자"].filter(function(j){ return by[j]; }).map(function(j){ return j+' '+by[j]; }).join(" · ");
+  return '<div class="chain chest traps"><h4>함정 '+x.tr.length+'건'+(who?' — '+esc(who):'')+'</h4>'
+    + '<p class="cmeta chestnote">정해진 시각에 파티원이 한 명씩 굴려 <b>한 명만 알아채면 그냥 지나갑니다</b> · 확정 = <b>담당 직업 레벨 + 통찰 ÷ 6</b> 이 «알아채기» 숫자 이상(97% — 나머지는 대실패) · '
+    + '모자라도 4 모자라면 93% · 8 이면 66% · 12 면 29% · <b>담당 직업이 없는 사람은 사실상 못 알아챕니다</b>(<a href="notes.html#trapdet">원리</a>)'
+    + ' · <b>리더</b>면 성격 보너스('+leadTxt()+')를 더 받습니다 · 따옴표 안 글은 발동했을 때 모험 기록에 뜨는 첫 줄입니다</p><ul>'
+    + x.tr.map(function(e){ return trapLine(e, lv); }).join("")
     + '</ul></div>';
 }
 
