@@ -345,6 +345,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,.row:focus-visible
 .t-chest{color:var(--f-vault)} .t-find{color:var(--f-lodge)}
 .t-tj200{color:var(--f-ware)} .t-tj201{color:var(--f-lodge)} .t-tj202{color:var(--f-arch)}   /* 함정 담당 — 도둑 · 레인저 · 현자 */
 .chain.traps .tmsg{display:block;margin-top:2px;font-style:italic}
+/* 함정 줄은 접어 둔다(2026-12-09 제작자 «간단하게 보여주고 누르면 자세하게 · 내용이 점점 많아지니») — 한 줄 요약을 누르면 판정이 펼쳐진다 */
+.chain.traps li{margin:0 0 2px}
+.chain.traps h4 .tip{font-family:"IBM Plex Sans KR",sans-serif;font-weight:400;font-size:11.5px;color:var(--muted);margin-left:4px}
+.chain.traps .tsum{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:1px 6px;box-sizing:border-box;min-height:36px;user-select:none}
+.chain.traps .tsum::-webkit-details-marker{display:none}
+.chain.traps .tsum::before{content:"▸";font-size:13px;line-height:1;color:var(--accent);transition:transform .15s}
+.chain.traps .trapd[open]>.tsum::before{transform:rotate(90deg)}
+.chain.traps .tsum:hover .tsn{text-decoration:underline}
+.chain.traps .tsum:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.chain.traps .tsum .tag{margin-right:0}
+.chain.traps .tsn{font-weight:500;font-size:13.5px;color:var(--ink)}
+.chain.traps .tsm{font-size:11.5px;color:var(--muted)}
+.chain.traps .tbody{padding:0 0 8px 16px}
+.chain.traps .trapnote .chestnote{margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){ .chain.traps .tsum::before{transition:none} }
 .num.rep.minus{color:var(--f-heal);font-weight:600}
 .num.rep.plus{color:var(--f-lodge)}
 .chain{margin:16px 0 0;padding:12px 15px;background:var(--surface);
@@ -1390,14 +1405,16 @@ function trapWords(x){
   var w={}; (x.tr||[]).forEach(function(e){ var t=TRAPS[e.t]; if(!t) return; w[(TJOB[t.j]||"")+" 함정"]=1; w[trapWhat(t)]=1; (t.mon||[]).forEach(function(m){ w[m[0]]=1; }); });
   return Object.keys(w).join(" ");
 }
-function trapWhen(e){ return (e.ls||e.le) ? '시작 '+hhmm(e.ls||0)+' ~ '+hhmm(e.le||0)+' 사이' : '시작 '+hhmm(e.at)+' 후'; }
+function trapWhen(e){ return (e.ls||e.le) ? hhmm(e.ls||0)+' ~ '+hhmm(e.le||0) : hhmm(e.at); }
 function trapMons(t){
   return (t.mon||[]).map(function(m){
     return '<a class="ilink" href="codex.html?v=mon&q='+encodeURIComponent(m[0])+'">'+esc(m[0])+'</a> Lv'+m[1]+(m[3]?'+'+m[3]:'')+(m[2]>1?' ×'+m[2]:''); }).join(" · ");
 }
+function trapMonN(t){ return (t.mon||[]).reduce(function(a,m){ return a+m[2]; }, 0); }
+/* 한 줄 요약(담당 · 종류 · 시각 · 알아채기 · 전투)만 보이고, 누르면 발동 글 · 판정이 펼쳐진다 */
 function trapLine(e, lv){
   var t=TRAPS[e.t]; if(!t) return "";
-  var job=TJOB[t.j]||"?", line=lv+(t.lv||0)+9, base=lv+(t.lv||0), mons=trapMons(t), checks=[];
+  var job=TJOB[t.j]||"?", line=lv+(t.lv||0)+9, base=lv+(t.lv||0), mons=trapMons(t), nmon=trapMonN(t), checks=[];
   checks.push(chkLine('알아채기 '+line, esc(job)+' 레벨 + 통찰 ÷ 6 이 '+line+' 이상이면 확정', ""));
   if(t.tg===3) checks.push(chkLine('해제 '+line, '알아챈 뒤 한 번 더 — '+esc(job)+' 레벨 + '+(t.k===1?'재주':'통찰')+' ÷ 6 이 '+line+' 이상이면 확정(리더 보너스 없음) · 못 풀면 발동', ""));
   if(t.k===1) checks.push(chkLine('맞으면', (t.all?'<b>전원</b>이':'무작위 한 명이')+' 피해 <b>'+(base+(t.dmg||0))+'</b> − 주직업 레벨 ÷ 2 − 체력 ÷ 6 (최소 1)', ""));
@@ -1410,22 +1427,23 @@ function trapLine(e, lv){
     if(e.cn && e.cn.length) checks.push(chkLine('조건', e.cn.map(esc).join(" · "), ""));
   }
   else if(e.fq||e.ins||e.cx||e.cn) checks=checks.concat(appearChecks(e, lv));
-  return '<li><b><em class="tag t-tj'+t.j+'">'+esc(job)+'</em>'+esc(trapWhat(t))+(t.all?' · 전원':'')+'</b>'
-    + '<span class="cmeta">'+esc(trapWhen(e))+'</span>'
+  var sum=trapWhen(e)+' · 알아채기 '+line+(t.tg===3?' · 해제 '+line:'')+(nmon?' · 전투 '+nmon+'마리':'')+((e.fq||e.ins||e.cx||e.cn)?' · 늘 뜨진 않음':'');
+  return '<li><details class="trapd"><summary class="tsum"><em class="tag t-tj'+t.j+'">'+esc(job)+'</em><span class="tsn">'+esc(trapWhat(t))+(t.all?' · 전원':'')+'</span>'
+    + '<span class="tsm">'+esc(sum)+'</span></summary><div class="tbody">'
     + (t.msg ? '<span class="cmeta tmsg">«'+esc(t.msg.split("%1").join("동료"))+'»</span>' : "")
-    + checks.join("")+'</li>';
+    + checks.join("")+'</div></details></li>';
 }
 function trapHTML(x){
   if(!x.tr || !x.tr.length) return "";
   var lv=curLv(x)[0], by={};
   x.tr.forEach(function(e){ var t=TRAPS[e.t]; if(t) by[TJOB[t.j]||"?"]=(by[TJOB[t.j]||"?"]||0)+1; });
   var who=["도둑","레인저","현자"].filter(function(j){ return by[j]; }).map(function(j){ return j+' '+by[j]; }).join(" · ");
-  return '<div class="chain chest traps"><h4>함정 '+x.tr.length+'건'+(who?' — '+esc(who):'')+'</h4>'
+  return '<div class="chain chest traps"><h4>함정 '+x.tr.length+'건'+(who?' — '+esc(who):'')+'<span class="tip">줄을 누르면 판정이 펼쳐집니다</span></h4><ul>'
+    + x.tr.map(function(e){ return trapLine(e, lv); }).join("")
+    + '</ul><details class="cellhelp trapnote"><summary>판정 방식 <span class="hint">— 눌러서 펼치기</span></summary>'
     + '<p class="cmeta chestnote">정해진 시각에 파티원이 한 명씩 굴려 <b>한 명만 알아채면 그냥 지나갑니다</b> · 확정 = <b>담당 직업 레벨 + 통찰 ÷ 6</b> 이 «알아채기» 숫자 이상(97% — 나머지는 대실패) · '
     + '모자라도 4 모자라면 93% · 8 이면 66% · 12 면 29% · <b>담당 직업이 없는 사람은 사실상 못 알아챕니다</b>(<a href="notes.html#trapdet">원리</a>)'
-    + ' · <b>리더</b>면 성격 보너스('+leadTxt()+')를 더 받습니다 · 따옴표 안 글은 발동했을 때 모험 기록에 뜨는 첫 줄입니다</p><ul>'
-    + x.tr.map(function(e){ return trapLine(e, lv); }).join("")
-    + '</ul></div>';
+    + ' · <b>리더</b>면 성격 보너스('+leadTxt()+')를 더 받습니다 · 따옴표 안 글은 발동했을 때 모험 기록에 뜨는 첫 줄입니다</p></details></div>';
 }
 
 /* ── 줍는 골드(이벤트 GoldFound 60) — 2026-10-14 «보상 불명 · 제비뽑기로 나누기» 같은 퀘스트를 코드로 보다가 찾음.
