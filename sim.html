@@ -3582,7 +3582,7 @@ details.rpb[open]>summary::before{content:"▾ "}
 // ── simweb/statlib.gen.js ──
 // ★ 자동 생성 파일 — 손으로 고치지 말 것. python simweb/gen_statlib.py 로 다시 만든다.
 //   save-tpl.html · calc-tpl.html 의 함수를 이름으로 잘라 본문을 그대로 붙였다(tools/sim/engine.mjs 와 같은 방식).
-//   잘라 온 조각의 sha1: save-tpl 9871a8952356 · calc-tpl 45174c7e1dcd
+//   잘라 온 조각의 sha1: save-tpl 051a9a819d3b · calc-tpl 45174c7e1dcd
 //   save-tpl.html: equipsOf, gearSum, avoidValue, hitValue, gearField, enhSum, enhPart, weaponOf, weaponSelf, attackRange, jobBonusW, jobBonus, jobBonus2, jobLabel, gearLabel, statOf, defenseRange, gearDefRange, shieldRange, critRate, critDef, magicDef, shieldAvoid, weaponCrit, ceilDiv10, agiFloor, maxDodge, spellsOf
 //   calc-tpl.html: conv, uniform, crvDist, halfDist, sumAb, ppDist, binomRow, statFinal, pointDist
 // 클래식 스크립트(import/export·DOM·Node API 없음) — 전역 SimStat 하나만 단다.
@@ -3720,7 +3720,7 @@ function defenseRange(c){
   var mj=JOB[c.main], cut=[0,0];
   // 주직업이 참수형(Kind 26)이면 방패 몫의 절반이 깎인다
   if(mj && mj.k===26){ var sr=shieldRange(c); cut=[sr[0]>>1, sr[1]>>1]; }
-  // ★ 체력 몫 — 화면 값은 여기에 ⌊체력 ÷ 4⌋ 를 더한 것이다.
+  // ★ 체력 몫 — 화면 값은 여기에 ⌊체력 / 4⌋ 를 더한 것이다.
   //   Character::GetParamData 0x26E2DCC (bl PhysicalStrength → sdiv → add),
   //   나눗수 4 는 코드에 박혀 있다 (7.1 0x26E3854 mov w9,#4 · 세 판본 모두 같다).
   //   이 항이 빠져 있어서 게임보다 낮게 나왔다 — 체력 26 이면 6, 13 이면 3 만큼.
@@ -5185,8 +5185,8 @@ function slotHTML(i){
   h+='<div class="ctl"><select data-act="role" data-i="'+i+'" aria-label="역할">'+roleOptions(m.spec.role)+'</select>'+
      '<select data-act="pers" data-i="'+i+'" aria-label="성격">'+SS.personalities(CTX, m.spec.race).concat(m.spec.personality&&SS.personalities(CTX,m.spec.race).indexOf(m.spec.personality)<0?[m.spec.personality]:[])
        .map(function(p){ return '<option'+(p===sh.personality?' selected':'')+'>'+esc(p)+'</option>'; }).join("")+'</select></div>';
-  /* «방어» 는 게임 상세 화면의 방어력과 같은 값(장비 방어 + ⌊체력 ÷ 4⌋) — 2026-10-23 제작자 «시뮬에서 불러올 때 왜 다르지?»:
-     예전엔 «방어 굴림»(체력 몫을 뺀 장비 굴림 · 전투는 여기에 ⌊흔든 체력 ÷ 4⌋ 를 더한다)을 보여 전위가 143~188 대 128~173 으로 달라 보였다. */
+  /* «방어» 는 게임 상세 화면의 방어력과 같은 값(장비 방어 + ⌊체력 / 4⌋) — 2026-10-23 제작자 «시뮬에서 불러올 때 왜 다르지?»:
+     예전엔 «방어 굴림»(체력 몫을 뺀 장비 굴림 · 전투는 여기에 ⌊흔든 체력 / 4⌋ 를 더한다)을 보여 전위가 143~188 대 128~173 으로 달라 보였다. */
   if(sh.maxHp!=null){
     h+='<div class="kv">'+[["HP",sh.maxHp],["MP",sh.maxMp],["공격",sh.attack[0]+"~"+sh.attack[1]],["방어",sh.defense.display[0]+"~"+sh.defense.display[1]],
       ["회피값",sh.avoidValue],["명중",sh.hitValue],["마방",sh.magicDefense],["민첩",sh["민첩"]],["마력",sh["마력"]]]

@@ -1367,7 +1367,7 @@ function defenseRange(c){
   var mj=JOB[c.main], cut=[0,0];
   // 주직업이 참수형(Kind 26)이면 방패 몫의 절반이 깎인다
   if(mj && mj.k===26){ var sr=shieldRange(c); cut=[sr[0]>>1, sr[1]>>1]; }
-  // ★ 체력 몫 — 화면 값은 여기에 ⌊체력 ÷ 4⌋ 를 더한 것이다.
+  // ★ 체력 몫 — 화면 값은 여기에 ⌊체력 / 4⌋ 를 더한 것이다.
   //   Character::GetParamData 0x26E2DCC (bl PhysicalStrength → sdiv → add),
   //   나눗수 4 는 코드에 박혀 있다 (7.1 0x26E3854 mov w9,#4 · 세 판본 모두 같다).
   //   이 항이 빠져 있어서 게임보다 낮게 나왔다 — 체력 26 이면 6, 13 이면 3 만큼.

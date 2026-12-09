@@ -1052,7 +1052,7 @@ details.more[open]>summary{margin-left:-12px;padding-left:0}
     <tr><td>회피탱 · 완봉 50 <span class="sub">&sect;3 카드 그대로</span></td><td class="num">98.1</td><td class="num">2.4</td><td class="num">0.79</td><td class="num">98.8</td></tr>
     <tr style="color:var(--muted)"><td>회피탱 + 방어탱 <span class="sub">뒷줄 활 · 법사 하나</span></td><td class="num">97.4</td><td class="num">8.1</td><td class="num">0.17</td><td class="num">97.5</td></tr>
   </tbody></table>
-  <p class="sm">7단계 다 갖춤 · 의뢰 전부 · 보정 0 과 최대 · 의뢰마다 300판 · 같은 씨앗 · 모두 %. 금고 열림 = 열린 금고 &divide; 나타난 금고. 금고가 있는 의뢰만 보면 판당 여는 금고가 1.008 &rarr; 1.078 개(+7%)이고 함정은 판당 0.06 &rarr; 0.03 번입니다.</p>
+  <p class="sm">7단계 다 갖춤 · 의뢰 전부 · 보정 0 과 최대 · 의뢰마다 300판 · 같은 씨앗 · 모두 %. 금고 열림 = 열린 금고 / 나타난 금고. 금고가 있는 의뢰만 보면 판당 여는 금고가 1.008 &rarr; 1.078 개(+7%)이고 함정은 판당 0.06 &rarr; 0.03 번입니다.</p>
   <ul>
     <li><b>완봉 55 가 조건입니다</b> &mdash; &sect;3 카드는 회피 능력 44 · 민첩 44(완봉 50)라 전멸이 0.31 &rarr; 0.79% 로 늘어납니다.
         방어구 강화로 회피 +1~2 가 붙으니(<a href="notes.html#craft">원리 &sect;11</a>) 부적 · 옷에서 +4~5, 강화 민첩으로 민첩 45 를 넘기면 55 입니다(화면 값은 <a href="notes.html#dodgeline">원리 &sect;5 지역별 완봉선</a>).
@@ -1291,7 +1291,7 @@ details.more[open]>summary{margin-left:-12px;padding-left:0}
        7단계는 혼합이 그대로 가장 낮았고(0.18 · 방어판 0.27 · 회복판 0.24%), 5단계는 회복판이 조금 낮았습니다(0.30 · 혼합 0.34%).</span></li>
      </ul></div>
   <div class="note warn"><b>구멍은 치명타입니다 &mdash; 다만 «만피에서 한 방» 은 드뭅니다.</b>
-     치명타는 «공격력 &minus; &lfloor;방어 &divide; 2&rfloor;» 라 방어를 반만 보고, 확률에 2% 하한이 있어 저항을 아무리 올려도 막히지 않습니다(<a href="notes.html#dmg">원리 &sect;6</a>).
+     치명타는 «공격력 &minus; &lfloor;방어 / 2&rfloor;» 라 방어를 반만 보고, 확률에 2% 하한이 있어 저항을 아무리 올려도 막히지 않습니다(<a href="notes.html#dmg">원리 &sect;6</a>).
      7단계 방어판 탱 사망 635건 중 <b>마지막 한 대가 치명타</b>인 것이 71% 였지만, 그 직전 HP 가 가득이던 것은 <b>13%</b>(한 대가 최대 HP 이상 21%)였습니다 &mdash;
      나머지는 깎인 HP 에서 넘어간 것이라 턴 끝 회복이 끼어들 틈이 있습니다.</div>
   </details>
@@ -1379,7 +1379,7 @@ details.more[open]>summary{margin-left:-12px;padding-left:0}
     </tbody></table>
     <ul class="sm">
       <li><b>새로 뽑는다면 선봉병 주</b> &mdash; 선봉병은 갑옷을 못 입지만(옷 · 방패 · 부적 · 투구) 주직업 몫(HP · 방어 · 회피 · 방패 회피)이 커서 같은 부직업이면 모험가 주보다 덜 죽습니다. 선봉병을 맨 먼저 올리면 부직업끼리 배율을 덜 매겨 싸게 듭니다.</li>
-      <li>선봉병 40 주에 모험가 · 현자만이면 HP 78 로 처집니다 &mdash; 드워프 HP 몫(직업마다 레벨 &divide; 10)과 방어 몫을 무장병 · 중도사로 채웁니다.</li>
+      <li>선봉병 40 주에 모험가 · 현자만이면 HP 78 로 처집니다 &mdash; 드워프 HP 몫(직업마다 레벨 / 10)과 방어 몫을 무장병 · 중도사로 채웁니다.</li>
       <li>7단계 카드에서 이어 가면 선봉병 주로 바꾸는 값이 +498M 이라, 이어서 키운 방어탱은 «+ 선봉병 10» 에서 멈춥니다.</li>
     </ul>
     <details class="src"><summary>코드 근거</summary><p>tools/sim/role_spec8.json(후보) · research/farm/stagek/rolecards.mjs --stage 8(시트 · 장비는 그 단계 자동 고르기 · 경험치 = 7단계 카드 레벨 위에 얹는 값 · «새로» 는 0 에서, 계산기와 같은 식 · 순서 최적) · role_sim.py --stage 8(한 역할만 바꾸고 나머지는 8단계 카드 &mdash; 활은 위 표가 셋 40 · 모래 20 판, 선봉병 주 표가 카드 활(모래 10) · 8단계 의뢰 159개 · 보정 0 과 최대 · 의뢰마다 200판 · 같은 씨앗 · %).</p></details>
@@ -1391,7 +1391,7 @@ details.more[open]>summary{margin-left:-12px;padding-left:0}
     <li><b>주직업은 모험가</b> &mdash; 방어구 네 칸을 다 쓰고(<a href="#ev-why">&sect;1 ②</a>), «최고 훈련소 + 1» 이라 요구 레벨을 한 칸 열고,
         자기 경험치에 배율이 없고 남의 합에도 안 듭니다(<a href="notes.html#job">원리 &sect;3</a>).</li>
     <li><b>부직업은 방어 몫이 큰 것</b> &mdash; 중도사 25 는 부직업이어도 방어 몫 8 이 주직업과 같습니다(무장병 30 은 4 · 가드 15 는 6).
-        HP 에는 드워프 몫(직업마다 &lfloor;레벨 &divide; 10&rfloor; &mdash; 7단계 카드는 +15)이 붙습니다.</li>
+        HP 에는 드워프 몫(직업마다 &lfloor;레벨 / 10&rfloor; &mdash; 7단계 카드는 +15)이 붙습니다.</li>
     <li><b>현자는 6단계부터 같이</b> &mdash; 현자도 모험가처럼 배율이 없고 남의 합에 안 들어, 현자 35 는 언제 올려도 약 1.6M 입니다. HP +7 · 마방 +4 를 줍니다.
         활 딜러가 현자를 가진 파티에서도 7단계 혼합 탱 사망이 0.70 &rarr; 0.48% 로 줄었습니다.</li>
     <li><b>남는 초빙 포인트는 생명점</b> &mdash; 군벨은 힘 3 을 먼저, 트레반은 전부 생명점입니다. 포인트는 주점 레벨 7 기준 남 9 · 여 8 이고, 주점 1 이면 남 3 입니다.
@@ -1529,7 +1529,7 @@ details.more[open]>summary{margin-left:-12px;padding-left:0}
         <span class="meta"><b>불타는 활</b>(마법)로 바꿈 &mdash; 카드 완봉 50 · HP 41 · 마방 10(방패 전) · 해제 42 · 발견 42 · 누적 30.6M &rarr; 강화로 완봉 55 · 마방 35</span></dd>
     </dl>
   </div>
-  <details class="src"><summary>코드 근거</summary><p>해제 = 도둑 레벨 + ⌊흔들림 최솟값(재주) ÷ 6⌋ · 발견 = 도둑 레벨 + ⌊흔들림 최솟값(통찰) ÷ 6⌋(리더면 +보너스) &mdash;
+  <details class="src"><summary>코드 근거</summary><p>해제 = 도둑 레벨 + ⌊흔들림 최솟값(재주) / 6⌋ · 발견 = 도둑 레벨 + ⌊흔들림 최솟값(통찰) / 6⌋(리더면 +보너스) &mdash;
      확정선(해제 · 발견 중앙)은 아르디오스 27 · 26 · 바람 33 · 32 · 발두나 39 · 37 · 칼레바스 44 · 43(<a href="notes.html#check">원리 &sect;8</a>). 모자라도 한 사람이 굴려 4 모자라면 93%, 6 이면 83% 입니다.</p></details>
 
   <h3 id="ev-dodge-8">8단계(발케인) &mdash; 선봉병 주직업 + 싼 HP</h3>
@@ -1597,7 +1597,7 @@ details.more[open]>summary{margin-left:-12px;padding-left:0}
   </tbody></table>
   <ul>
     <li><b>새로 뽑는다면 선봉병 주</b> &mdash; 풋워커 여에게 선봉병 · 도둑 · 현자 40 과 모험가 41 이면 <b>29.9M</b> 에 완봉 73 · HP 58 입니다(경험치 계수가 가장 높은 도둑 40 을 맨 먼저 올린 값 &mdash; 선봉병부터 올리면 40.1M · <a href="notes.html#job">원리</a>). 7단계 카드를 거쳐 오는 길(카드 30.6M + 9.4M)보다 싸고 튼튼합니다 &mdash; 7단계 카드는 이미 키운 직업들 위에 선봉병을 얹어 선봉병 한 레벨마다 배율이 크게 붙기 때문입니다. 도둑 · 현자를 빼면 금고 · 선제가 약해져 처집니다.</li>
-    <li><b>HP 직업</b>(블레이드브레이커 · 무장병 · 가드 6 · 검투사 5 · 전술병 3 · 스커미셔 1 · +1.4M)은 HP 만이 아니라 방어 +10 · 완봉 +3 · 힘 +8 도 같이 줍니다. HP 만 강화로 +11 채운 셈이면 전멸은 그 사이입니다 &mdash; 방어구 강화의 HP 는 3단계 칸 후보 하나(+1 ~ 장비 레벨 &divide; 2)라 뜨는 건 운입니다(<a href="notes.html#craft">원리</a>).</li>
+    <li><b>HP 직업</b>(블레이드브레이커 · 무장병 · 가드 6 · 검투사 5 · 전술병 3 · 스커미셔 1 · +1.4M)은 HP 만이 아니라 방어 +10 · 완봉 +3 · 힘 +8 도 같이 줍니다. HP 만 강화로 +11 채운 셈이면 전멸은 그 사이입니다 &mdash; 방어구 강화의 HP 는 3단계 칸 후보 하나(+1 ~ 장비 레벨 / 2)라 뜨는 건 운입니다(<a href="notes.html#craft">원리</a>).</li>
     <li><b>셋 40 활과 짝이면 회피탱 쪽 차이는 작습니다</b> &mdash; 판을 가르던 함정 · 금고 · 선제를 리더 활이 거의 다 맡기 때문입니다. 이어서 키운 회피탱은 하나모리만 끼면 되고(현자 40 은 같은 급), 새로 뽑으면 도둑 · 현자 40 에 HP 는 강화나 HP 직업으로 채웁니다.</li>
     <li>이어서 키운 회피탱에 현자 40 만 올리면 자동 장비 고르기가 활을 명중 보장 활로 바꿔(최고 직업 레벨이 40 이 되어 요구 Lv38 활이 열림) 처집니다 &mdash; 태양의 활을 그대로 쥐게 하세요.</li>
   </ul>
@@ -1759,7 +1759,7 @@ details.more[open]>summary{margin-left:-12px;padding-left:0}
         27시간 · 91전 · 사망 0 이었고, 한 명 몫이 시간당 16,742 로 <b>같은 셋이 라그네스에서 낸 6,936 의 2.4배</b>였습니다.
         함정 34번은 전부 «찾았다» 였고 한 번도 터지지 않았습니다.</li>
     <li><b>모래시계의 함정은 레인저 레벨로만 찾습니다</b>(직업 번호 201 &mdash; 도둑 레벨로는 못 찾음).
-        파티원이 한 명씩 «레인저 레벨 + ⌊통찰 ÷ 6⌋ + 리더 보너스 + 주사위» 를 «탐색지 레벨 28 + 주사위» 와 견주고, 주사위가 1·1 이면 못 찾습니다.
+        파티원이 한 명씩 «레인저 레벨 + ⌊통찰 / 6⌋ + 리더 보너스 + 주사위» 를 «탐색지 레벨 28 + 주사위» 와 견주고, 주사위가 1·1 이면 못 찾습니다.
         그래서 레인저가 한 명이면 36번에 한 번(하루 0.8번꼴) 놓치고, 놓치면 전원이 최대 25 를 맞고 아포피스(Lv24 · 공격 114)와 싸우며
         나쁜 사건으로 궁합이 떨어져 같은 파티를 다시 못 꾸릴 수 있습니다. 시뮬도 레인저 30 · 통찰 30 이상이 둘이면 48판 사망 0 이었습니다.</li>
     <li><b>그래서 모래시계는 레인저를 이미 가진 용병에게 새 직업을 올려 줄 때 맞는 자리입니다.</b> 막 뽑은 저레벨 한 명이면 함정 없는 라그네스로 가세요.</li>
@@ -1888,11 +1888,11 @@ details.more[open]>summary{margin-left:-12px;padding-left:0}
       <tr><td>8단계 <span class="sub">회피탱(하나모리) 파티 · 셋 40 · 모래 20</span></td><td class="num">99.3 · 0.3</td><td class="num">1.4</td><td class="num">89%</td><td class="num">99.4 · 0.3</td><td class="num">1.4</td><td class="num">93%</td></tr>
       <tr><td>8단계 <span class="sub">방어탱 파티 · 셋 40 · 모래 20</span></td><td class="num">96.7 · 2.6</td><td class="num">3.9</td><td class="num">89%</td><td class="num">97.4 · 1.9</td><td class="num">3.3</td><td class="num">93%</td></tr>
     </tbody></table>
-    <div class="note"><b>통찰 금고(이벤트) 등장도 오릅니다.</b> 통찰 이벤트는 리더가 <b>현자 레벨 + &lfloor;흔든 통찰 &divide; 6&rfloor; + 2d6 &ge; 퀘스트 레벨 + 보정 + 2d6</b> 을 이겨야 뜹니다(<a href="notes.html#event">원리 &sect;10</a>). 양쪽 다 주사위라 «넘으면 확정» 인 기준치는 없고, 통찰 몫 1 이 오를 때마다 통과율이 조금씩 오릅니다. 이 카드 활이 리더일 때 그 단계 통찰 금고(보정 0 과 최대) 평균 통과율은 4단계 96.1 &rarr; 97.9 · 5단계 96.9 &rarr; 98.6 · 6단계 98.1 &rarr; 99.3 · 7단계 98.4 &rarr; 99.4 · <b>8단계 99.6 &rarr; 99.9%</b> 입니다(생명점 &rarr; 통찰 8). 현자가 퀘스트 레벨만큼 따라 올라 이미 거의 다 뜹니다 &mdash; 8.0 에서 현자가 35 에 멈췄을 때는 8단계가 88.9 &rarr; 93.7% 였는데, 8.0.1 에서 현자 40 이 되며 메워졌습니다. <span class="sm">(이 판정은 아직 시뮬에 없어 위 표의 금고 · 완료에는 안 들어 있습니다 &mdash; 따로 셌습니다.)</span></div>
+    <div class="note"><b>통찰 금고(이벤트) 등장도 오릅니다.</b> 통찰 이벤트는 리더가 <b>현자 레벨 + &lfloor;흔든 통찰 / 6&rfloor; + 2d6 &ge; 퀘스트 레벨 + 보정 + 2d6</b> 을 이겨야 뜹니다(<a href="notes.html#event">원리 &sect;10</a>). 양쪽 다 주사위라 «넘으면 확정» 인 기준치는 없고, 통찰 몫 1 이 오를 때마다 통과율이 조금씩 오릅니다. 이 카드 활이 리더일 때 그 단계 통찰 금고(보정 0 과 최대) 평균 통과율은 4단계 96.1 &rarr; 97.9 · 5단계 96.9 &rarr; 98.6 · 6단계 98.1 &rarr; 99.3 · 7단계 98.4 &rarr; 99.4 · <b>8단계 99.6 &rarr; 99.9%</b> 입니다(생명점 &rarr; 통찰 8). 현자가 퀘스트 레벨만큼 따라 올라 이미 거의 다 뜹니다 &mdash; 8.0 에서 현자가 35 에 멈췄을 때는 8단계가 88.9 &rarr; 93.7% 였는데, 8.0.1 에서 현자 40 이 되며 메워졌습니다. <span class="sm">(이 판정은 아직 시뮬에 없어 위 표의 금고 · 완료에는 안 들어 있습니다 &mdash; 따로 셌습니다.)</span></div>
     <p class="sm">4~7단계 = 그 단계 사이트 기본 방어탱 + 이 카드 활(리더 · 합리적) + 사이트 기본 법사 둘 · 8단계 = &sect;3 «HP 회복 장비» 의 회피탱(하나모리) 또는 &sect;2 방어탱(모험가 41 · 선봉병 10 · 현자 40) + 셋 40 · 모래 환상 사수 20 판 활 + 법사 둘(모험가 38). 그 단계 의뢰 전부 · 보정 0 과 최대 · 의뢰마다 200판 · 같은 씨앗 · %. «우리 선제» = 전투의 몇 %를 우리가 먼저 치나(선제 판정 &mdash; 원리 &sect;8). tools/sim/role_spec4~8.json · research/farm/stagek/rolecards.mjs · role_sim.py.</p>
     </details>
     <ul>
-      <li>판정 칩(선제 · 함정 · 금고 해제)은 &lfloor;스탯 &divide; 6&rfloor; 의 평균으로 어림한 값입니다 &mdash; 실제로는 굴림이 흔들립니다.</li>
+      <li>판정 칩(선제 · 함정 · 금고 해제)은 &lfloor;스탯 / 6&rfloor; 의 평균으로 어림한 값입니다 &mdash; 실제로는 굴림이 흔들립니다.</li>
       <li><b>8단계</b> &mdash; 레인저 · 도둑 · 현자를 <b>40</b> 까지 올립니다(8.0.1 &mdash; 다른 시설 최고 40 에 묶임). 셋 40 만으로 98.6 · 0.4 이고, 발케인의 <b>모래 환상 사수</b>(활 · 부직업 공격력 3 · 명중 4)를 부직업으로 10~20 얹으면 99.2 · 0.4 · 99.3 · 0.3 입니다(10 이면 +1.5M). <b>모험가 41 은 얹어도 됩니다</b>(경험치는 따로라 +1.84M · HP +5). 다만 <b>활 · 옷은 태양의 활 · 이와오리의 옷 그대로</b> 둡니다 &mdash; 자동으로 고르면 비마법 열갑의 활 · 청철의 옷이 되어 98.6 · 0.5 로 처집니다(아래 표). 8단계 의뢰는 회피탱(하나모리) 파티로 셌습니다(<a href="#ev-stages">&sect;0</a>).</li>
       <li>단계마다 +1.70 · +3.09 · +6.31 · +11.94M 입니다. 레인저 35 와 도둑 35 가 서로에게 &times;1.05<sup>35</sup>(약 5.5배)를 매겨 비쌉니다 &mdash; 레인저 없이 도둑 · 현자 · 모험가면 5.71M 입니다(<a href="notes.html#job">원리 &sect;3</a>).</li>
       <li><b>모험가</b>(21 · 26 · 31 · 36)를 더하면 +1.2M 에 HP +3~4 이고, 4단계에 잔광의 옷(요구 21)을 낍니다. 완료는 0.4%p 안으로 같습니다.</li>
@@ -1969,9 +1969,9 @@ details.more[open]>summary{margin-left:-12px;padding-left:0}
   </ul>
   <details class="more"><summary>함정 · 선제 판정식</summary>
   <div class="note"><b>함정은 담당 직업이 없으면 주사위에 리더 보너스만 얹어 굴립니다.</b>
-     담당 직업이 있으면 «담당 직업 레벨 + &lfloor;통찰 &divide; 6&rfloor; + 리더 보너스» 를 얹습니다(<a href="notes.html#check">원리 &sect;8</a>).
+     담당 직업이 있으면 «담당 직업 레벨 + &lfloor;통찰 / 6&rfloor; + 리더 보너스» 를 얹습니다(<a href="notes.html#check">원리 &sect;8</a>).
      4~7단계 의뢰의 54 · 46 · 45 · 31% 에 레인저 함정이 있습니다.
-     <span class="sm">선제는 «리더 보너스 + (도둑 + 2 와 레인저 중 큰 쪽) + &lfloor;통찰 &divide; 6&rfloor;» 이라, 도둑이 같은 레벨이면 레인저가 없어도 선제 값은 그대로입니다.</span></div>
+     <span class="sm">선제는 «리더 보너스 + (도둑 + 2 와 레인저 중 큰 쪽) + &lfloor;통찰 / 6&rfloor;» 이라, 도둑이 같은 레벨이면 레인저가 없어도 선제 값은 그대로입니다.</span></div>
   </details>
   <details class="more"><summary>레인저를 빼면 잃는 것 &mdash; 시뮬</summary>
   <h3>레인저를 빼면 잃는 것</h3>
@@ -2020,7 +2020,7 @@ details.more[open]>summary{margin-left:-12px;padding-left:0}
     <tr><td>엘프 여<span class="sub">감정적</span></td><td class="num">97.3</td><td class="num">71.4</td><td class="num">42</td></tr>
   </tbody></table>
   <ul>
-    <li><b>레인저 주면 풋워커 특전(활 덧붙임 · 반감 면제)은 안 씁니다.</b> 합리적 넷의 차이는 통찰을 따라갑니다 &mdash; 통찰은 선제 · 함정 · 금고 판정에 &lfloor;통찰 &divide; 6&rfloor; 로 들어가는데, 그 몫이 같은 풋워커 남 · 휴먼 남 · 휴먼 여는 7단계를 막 열었을 때 0.5%p 안이고, 몫이 한 칸 높은 풋워커 여가 앞섭니다. 통찰만 떼어 재지는 않았습니다.</li>
+    <li><b>레인저 주면 풋워커 특전(활 덧붙임 · 반감 면제)은 안 씁니다.</b> 합리적 넷의 차이는 통찰을 따라갑니다 &mdash; 통찰은 선제 · 함정 · 금고 판정에 &lfloor;통찰 / 6&rfloor; 로 들어가는데, 그 몫이 같은 풋워커 남 · 휴먼 남 · 휴먼 여는 7단계를 막 열었을 때 0.5%p 안이고, 몫이 한 칸 높은 풋워커 여가 앞섭니다. 통찰만 떼어 재지는 않았습니다.</li>
     <li>남 · 여 차이는 셋으로도 작습니다(7단계 98.4 대 98.5 · 막 열었을 때 81.1 대 82.0). <b>남자만 · 여자만 의뢰</b>는 그 성별 풋워커로 같은 빌드를 쓰면 됩니다(<a href="#ev-stages">&sect;0</a>).</li>
     <li>풋워커는 합리적(리더 +3)이 여 2/7 · 남 1/7 확률로 나옵니다(<a href="notes.html#pers">원리 &sect;4</a>).</li>
     <li>드워프 남은 합리적이 없어 이기적으로 돌렸고, 7단계 전멸이 1.11% 로 풋워커(0.55)보다 높습니다. 합리적이 아닌 엘프(감정적 1.15 · 이기적 1.19%)도 비슷해 성격 탓으로 보입니다. 드워프 여는 합리적이 1/7 로 나오지만 돌려 보지 않았습니다.</li>
@@ -2069,7 +2069,7 @@ details.more[open]>summary{margin-left:-12px;padding-left:0}
   </details>
   <details class="src"><summary>코드 근거</summary><p>시뮬: tools/sim/research/elfwind/elf_sim.py · elf_sim.md &mdash; 방어탱(혼합) + 활 + 법사 둘 · 5~7단계 의뢰 전부 &times; add 0/최대 &times; 100판 · 같은 씨앗. 성격을 바꾸면 리더 보너스 · 회복 문턱 · 후퇴 식이 함께 바뀝니다(무모한의 초빙 포인트 +0~2 는 안 넣음). 사교적 · 감정적은 research/pers/pers_sim.md(풋워커 여 시트에 성격만 바꿈 · 50판). 시트 elfwind/sheets_bow_elf.json(R3hf · R3e). 뽑힐 확률은 종족 · 성별 · 마을의 성격 칸 수(meta races).</p></details>
   <h3 id="ev-bow-vault">금고 &mdash; 직업 셋으로 충분한가</h3>
-  <p><b>그 지역 중앙 상자는 충분하고, 가장 어려운 상자는 운입니다.</b> 해제는 «도둑 레벨 + &lfloor;재주 흔들림 &divide; 6&rfloor;» 로 굴리고 리더 보너스가 안 붙어, 성격과 상관없이 <b>재주</b>만 봅니다(<a href="notes.html#check">원리 &sect;8</a>).</p>
+  <p><b>그 지역 중앙 상자는 충분하고, 가장 어려운 상자는 운입니다.</b> 해제는 «도둑 레벨 + &lfloor;재주 흔들림 / 6&rfloor;» 로 굴리고 리더 보너스가 안 붙어, 성격과 상관없이 <b>재주</b>만 봅니다(<a href="notes.html#check">원리 &sect;8</a>).</p>
   <details class="more"><summary>해제 성공률 표 · 재주 부직업 · 도둑 둘</summary>
   <table class="t"><thead><tr><th>해제 %</th><th class="num">5단계<span class="sub">바람</span></th><th class="num">6단계<span class="sub">발두나</span></th><th class="num">7단계<span class="sub">칼레바스</span></th></tr></thead><tbody>
     <tr class="hi"><td><b>풋워커 여</b><span class="sub">재주 36 · 40 · 45</span></td><td class="num">95<span class="sub">66</span></td><td class="num">95<span class="sub">76</span></td><td class="num"><b>97</b><span class="sub">89</span></td></tr>
@@ -2340,7 +2340,7 @@ details.more[open]>summary{margin-left:-12px;padding-left:0}
   </ul>
   <details class="src"><summary>코드 근거</summary><p>시뮬: tools/sim/research/mageagi/mageagi_sim.py · .md &mdash; 방어탱(혼합) + 활(R3f) + 법사 둘(둘 다 같은 배분) · 4~7단계 의뢰 전부 &times; add 0/최대 &times; 200판 · 같은 씨앗. 4 · 5단계는 사이트 법사 시트(실바드 &rarr; 리스티아), 6 · 7단계는 ③ 카드(마궁사 10 판). 시트 research/mage_verify/agi_alloc.mjs · agi_alloc45.mjs.</p></details>
   </details>
-  <h3 id="ev-mage-wand">★ 지팡이는 «평타» 로 고르는 게 아닙니다 &mdash; ⌊요구레벨 &divide; 6⌋ 이 공짜로 붙습니다</h3>
+  <h3 id="ev-mage-wand">★ 지팡이는 «평타» 로 고르는 게 아닙니다 &mdash; ⌊요구레벨 / 6⌋ 이 공짜로 붙습니다</h3>
   <details class="more"><summary>마법 피해식에 무기 피해가 안 들어가는 까닭</summary>
   <div class="note warn"><b>마법 피해식에 무기 피해가 한 칸도 안 들어갑니다.</b>
      <code>Rand(스킬최소, 스킬최대) + 시전자 지능</code> 이 전부입니다
@@ -2353,7 +2353,7 @@ details.more[open]>summary{margin-left:-12px;padding-left:0}
   </details>
   <div class="note"><b>그리고 지팡이에는 화면에 안 나오는 지능이 붙습니다.</b>
      무기 종류가 <b>지팡이일 때만</b> 지능에
-     <b>⌊요구레벨 &divide; 6⌋</b> 이 더해집니다 &mdash; 검·창·활·단검·대검·도끼는 못 받습니다.
+     <b>⌊요구레벨 / 6⌋</b> 이 더해집니다 &mdash; 검·창·활·단검·대검·도끼는 못 받습니다.
      지팡이 <b>59자루 중 55자루</b>는 마스터의 지능 칸이 0 이라
      <b>화면에 «지능» 이 한 글자도 안 나오는데</b> 실제로는 이 몫을 받고 있습니다.
      <span class="sm">(도감은 이 몫을 합쳐서 띄웁니다.)</span></div>
@@ -2378,7 +2378,7 @@ details.more[open]>summary{margin-left:-12px;padding-left:0}
   <details class="more"><summary>숨은 최대 MP · 지능 강화</summary>
   <div class="note warn"><b>★ 지팡이는 «최대 MP» 도 숨겨서 받습니다 &mdash; 이쪽은 나눗수가 없습니다.</b>
      지팡이는 최대 MP 에 <b>요구 레벨을 통째로</b> 더합니다
-     (지능은 ⌊요구레벨 &divide; 6⌋ 인데 <b>MP 는 &divide;1</b> 입니다 &mdash; 같은 자리, 다른 배율).
+     (지능은 ⌊요구레벨 / 6⌋ 인데 <b>MP 는 나누지 않습니다</b> &mdash; 같은 자리, 다른 배율).
      그래서 정정의 지팡이는 <b>최대 MP +33</b>, 마천의 지팡이는 <b>+44</b> 입니다.
      <b>요구 레벨이 높을수록 MP 가 커지므로, 지능과 MP 가 서로 반대 방향으로 끌어당깁니다</b> &mdash;
      지능은 낮은 레벨의 정정이 이기고, MP 통은 높은 레벨 쪽이 이깁니다.
@@ -2512,7 +2512,7 @@ details.more[open]>summary{margin-left:-12px;padding-left:0}
   </tbody></table>
   <details class="more"><summary>선제는 통찰 · 28 이 천장인 까닭 · 민첩 채우는 법 · 슬로우</summary>
   <div class="note warn"><b>전투 시작의 «선제공격» 은 민첩이 아니라 통찰로 굴립니다.</b>
-     <code>리더 보너스 + max(도둑Lv + 2, 레인저Lv) + &lfloor;통찰 흔들림 &divide; 6&rfloor;</code>
+     <code>리더 보너스 + max(도둑Lv + 2, 레인저Lv) + &lfloor;통찰 흔들림 / 6&rfloor;</code>
      (<a href="notes.html#check">원리 &sect;8</a>). 민첩이 정하는 것은
      <b>같은 전투 안의 행동 순서</b>뿐입니다 &mdash; 매 라운드 민첩 내림차순으로 다시 줄을 세웁니다.</div>
   <details class="src"><summary>코드 근거</summary><p>열린 지역 몬스터 411종 기준(8.0 · 몬스터 민첩 = <code>BattleCreature.Agility</code> · 마스터 값 그대로). <b>순서에는 굴림이 없습니다</b> &mdash; 매 라운드 민첩 숫자를 그대로 비교하고, 같으면 대개 우리 쪽이 먼저 섭니다
@@ -2895,7 +2895,7 @@ details.more[open]>summary{margin-left:-12px;padding-left:0}
   <details class="more"><summary>무기 종류별 메모</summary>
   <ul>
     <li><b>활</b> &mdash; 반사(상태 반사 · 피해 반사 · 반사 스킬)와 이동 곤란 지형의 명중 감점을 피하는 유일한 무기입니다. 날짐승에게는 명중 +2 이고, 둔기라 «날 치명 막음» 몬스터에게도 치명이 납니다. 다만 몬스터의 «반격»(빗나가면 받는 피해)은 활에도 오고, 활 무효 몬스터(4~7단계 의뢰의 5~10%)에게는 안 맞습니다.</li>
-    <li><b>창</b> &mdash; 뒷줄에서도 친다는 점은 활과 같지만, 반사와 지형 감점을 받는 날 무기입니다. «날 치명 막음» 몬스터 24종(4단계 의뢰의 42% · 7단계 64%)에게는 치명이 안 납니다. 관통이면 치명이 &divide;3(7 &rarr; 2), 전체면 &divide;4 로 깎입니다.</li>
+    <li><b>창</b> &mdash; 뒷줄에서도 친다는 점은 활과 같지만, 반사와 지형 감점을 받는 날 무기입니다. «날 치명 막음» 몬스터 24종(4단계 의뢰의 42% · 7단계 64%)에게는 치명이 안 납니다. 관통이면 치명이 3 으로 나눈 값(7 &rarr; 2), 전체면 4 로 나눈 값으로 깎입니다.</li>
     <li><b>적 누구든 다 치는 전체 무기</b>는 창 · 활 · 대상 지정 지팡이뿐입니다 &mdash; 블리자드 스피어 16(창 · 마법) · 게일 발리 활 10 · 난사의 활 18 · 어스럼블 스태프 8 · 담쟁이 폭풍의 지팡이 19 · 용맥의 지팡이 25 · 송곳니왕의 전역 지팡이 29. 근접 전체 무기와 모래무늬 흑도 활 26 · 플래시런 스피어 15 는 적 앞줄만 칩니다.</li>
     <li><b>검 · 대검 · 도끼</b> &mdash; 앞줄 무기입니다. 물리 무효 몬스터(4~7단계 의뢰의 21~50%)에 대비해 마법 무기 하나를 챙기세요. 방어탱 무기는 <a href="#ev-deftank">&sect;2</a>.</li>
     <li><b>단검</b> &mdash; 마검사 주직업이면 어떤 단검이든 마법으로 칩니다(<a href="notes.html#dmg">원리 &sect;6</a>). <b>지팡이</b>는 명중 &minus;2 · 치명 0 으로 종류 기본값이 가장 낮습니다 &mdash; 법사 지팡이는 <a href="#ev-mage">&sect;6</a>.</li>
@@ -2905,7 +2905,7 @@ details.more[open]>summary{margin-left:-12px;padding-left:0}
   <h3>반격 단검 · 2타 무기 · 풍현사</h3>
   <ul>
     <li><b>반격 단검은 회피탱의 쩔 무기입니다.</b> 아군 반격 무기는 7자루(돌아온 칼날의 단검 17 · 별똥별의 단검 20 · 밤을 걷는 단검 23 · 반조의 단검 24 · 별똥별의 거검 20 · 반조의 창 23 · 왕송곳니 반날 29)이고, <b>맞는 쪽이 피했을 때만</b> 되받아 칩니다 &mdash; 앞줄 회피탱에게만 쓸모가 있습니다.</li>
-    <li>반격 피해 = 굴린 공격력 &minus; ⌊굴린 몬스터 방어 &divide; 2⌋(최소 1)입니다. 명중 · 치명 판정이 없고, 물리 무효 몬스터에게는 마법 반격 무기(왕송곳니 반날)여도 0 입니다.
+    <li>반격 피해 = 굴린 공격력 &minus; ⌊굴린 몬스터 방어 / 2⌋(최소 1)입니다. 명중 · 치명 판정이 없고, 물리 무효 몬스터에게는 마법 반격 무기(왕송곳니 반날)여도 0 입니다.
         <b>7.3 부터</b>는 반격 피해에 인챈트(효과 41) 몫이 더해지고(물리 무효여도 · 아군 마법 43개에 인챈트를 거는 것이 없어 아군 반격에서는 0), 반격 뒤 몬스터가 살아 있으면 반격한 무기의 추가 속성 피해가 일반 타격과 같은 식으로 한 번 더 들어갑니다(<a href="notes.html#wtrait">원리 · 추가 속성</a>).
         반격 무기 7자루는 모두 속성이 없어서 대장간에서 속성이 붙은 것만 해당합니다 &mdash; 이 페이지의 반격 단검 수치는 7.2 · 7.3 규칙에서 같은 씨앗으로 똑같습니다.</li>
     <li><b>쩔</b> &mdash; 6 · 7단계 회피탱에게 돌아온 칼날의 단검(Lv17 · 회피 +1)만 쥐여 저레벨 한 명을 데려가면 라그네스 강창의 흔적 48판 사망 0 · 저레벨 몫 시간당 14,551~15,815 경험치였습니다(<a href="#ev-dodge-solo">&sect;3 쩔 탱</a>). 파티 회피탱으로 설 때는 반사를 안 받는 활이 낫습니다(엘프 회피탱 7단계 다 갖춤 사망 활 10.9 · 밤을 걷는 단검 16.3% · 같은 씨앗).</li>
