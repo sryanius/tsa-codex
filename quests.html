@@ -219,6 +219,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,.row:focus-visible
   border-top:1px solid var(--line-soft);background:transparent
 }
 .row:first-child{border-top:0}
+/* 줄이 1,500개가 넘어, 목록을 통째로 다시 그릴 때마다(검색어 지우기 · 필터 · 보기 탭 · 진행도 도착) 자리 잡기에만 PC 에서 0.18초가 들었다
+   (2026-12-09 잼 — 줄 1,547 · 요소 17,671 · 문서 높이 9만 px. 함정 칸을 넣기 전에도 0.2초로 같았다).
+   화면 밖 줄은 건너뛴다 — 한 번 그린 줄은 그 높이를 기억하고(auto), 아직 안 그린 줄은 어림 높이로 자리만 잡는다.
+   어림 높이는 줄 안쪽(패딩 18 · 선 1 뺀 값): PC 는 전부 39, 폰은 39 · 58 이 섞여 평균 46(아래 760px 구간).
+   ★ 줄 밖으로 나가는 그림은 잘린다 — 그래서 포커스 테두리를 줄 안쪽으로 그린다. */
+.row{content-visibility:auto;contain-intrinsic-block-size:auto 39px}
+.row:focus-visible{outline-offset:-2px}
 .row:hover{background:var(--raised)}
 .row.done .qn b{text-decoration:line-through;color:var(--faint)}
 .cc{font-style:normal;font-size:10px;font-weight:600;color:var(--f-lodge);
@@ -345,21 +352,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,.row:focus-visible
 .t-chest{color:var(--f-vault)} .t-find{color:var(--f-lodge)}
 .t-tj200{color:var(--f-ware)} .t-tj201{color:var(--f-lodge)} .t-tj202{color:var(--f-arch)}   /* 함정 담당 — 도둑 · 레인저 · 현자 */
 .chain.traps .tmsg{display:block;margin-top:2px;font-style:italic}
-/* 함정 줄은 접어 둔다(2026-12-09 제작자 «간단하게 보여주고 누르면 자세하게 · 내용이 점점 많아지니») — 한 줄 요약을 누르면 판정이 펼쳐진다 */
-.chain.traps li{margin:0 0 2px}
-.chain.traps h4 .tip{font-family:"IBM Plex Sans KR",sans-serif;font-weight:400;font-size:11.5px;color:var(--muted);margin-left:4px}
-.chain.traps .tsum{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:1px 6px;box-sizing:border-box;min-height:36px;user-select:none}
-.chain.traps .tsum::-webkit-details-marker{display:none}
-.chain.traps .tsum::before{content:"▸";font-size:13px;line-height:1;color:var(--accent);transition:transform .15s}
-.chain.traps .trapd[open]>.tsum::before{transform:rotate(90deg)}
-.chain.traps .tsum:hover .tsn{text-decoration:underline}
-.chain.traps .tsum:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
-.chain.traps .tsum .tag{margin-right:0}
-.chain.traps .tsn{font-weight:500;font-size:13.5px;color:var(--ink)}
-.chain.traps .tsm{font-size:11.5px;color:var(--muted)}
-.chain.traps .tbody{padding:0 0 8px 16px}
+/* 함정 줄 · 금고 줄은 접어 둔다(2026-12-09 제작자 «간단하게 보여주고 누르면 자세하게 · 내용이 점점 많아지니» · «금고 줄도 접자») — 한 줄 요약을 누르면 판정이 펼쳐진다 */
+.chain.traps li,.chain.vaults li{margin:0 0 2px}
+.chain.chest h4 .tip{font-family:"IBM Plex Sans KR",sans-serif;font-weight:400;font-size:11.5px;color:var(--muted);margin-left:4px}
+.chain.chest .tsum{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:1px 6px;box-sizing:border-box;min-height:36px;user-select:none}
+.chain.chest .tsum::-webkit-details-marker{display:none}
+.chain.chest .tsum::before{content:"▸";font-size:13px;line-height:1;color:var(--accent);transition:transform .15s}
+.chain.chest details[open]>.tsum::before{transform:rotate(90deg)}
+.chain.traps .tsum:hover .tsn,.chain.vaults .tsum:hover .tsm{text-decoration:underline}
+.chain.chest .tsum:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.chain.chest .tsum .tag{margin-right:0}
+.chain.chest .tsn{font-weight:500;font-size:13.5px;color:var(--ink)}
+.chain.chest .tsn .cmeta{display:inline;margin:0;line-height:inherit}   /* 금고 이름 옆 «(분류)» — .chain .cmeta 는 블록이라 줄이 갈린다 */
+.chain.chest .tsm{font-size:11.5px;color:var(--muted)}
+.chain.chest .tbody{padding:0 0 8px 16px}
 .chain.chest .cellhelp .chestnote{margin:6px 0 0}   /* 접힌 «판정 방식» 안 — 금고 · 함정 칸 공통 */
-@media (prefers-reduced-motion:reduce){ .chain.traps .tsum::before{transition:none} }
+@media (prefers-reduced-motion:reduce){ .chain.chest .tsum::before{transition:none} }
 .num.rep.minus{color:var(--f-heal);font-weight:600}
 .num.rep.plus{color:var(--f-lodge)}
 .chain{margin:16px 0 0;padding:12px 15px;background:var(--surface);
@@ -409,6 +417,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.row:focus-visible
   .row.gq .num.qreq{display:none}
   .row.gq .num.lv{display:block}
   .detail{padding-left:16px}
+  .row{contain-intrinsic-block-size:auto 46px}   /* 폰은 제목이 두 줄로 넘어가는 줄이 셋 중 하나 — 어림 높이는 평균 */
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -1354,7 +1363,7 @@ function chestHTML(x){
     + '모자라도 4 모자라면 93% · 8 이면 66% · 12 면 29% — 파티원 중 한 명만 되면 됩니다(<a href="notes.html#check">원리 §8</a>)'
     + ' · 발견은 <b>리더</b>면 성격 보너스('+leadTxt()+')를 더 받습니다'+(THIEVES? ' — 도둑 옆 «(리더 N%)»' : '')
     + ' · <b>등장</b>은 그보다 먼저 — 리더의 <b>현자 레벨 + (통찰 / 6)</b> 이 «등장» 숫자 이상이면 확정이고, 빈도가 «항상» 이 아니면 그 몫이 곱해집니다(<a href="notes.html#event">원리 §10</a>)</p></details>';
-  return '<div class="chain chest"><h4>보물금고 · 습득물 '+x.ch.length+'건</h4>'
+  return '<div class="chain chest vaults"><h4>보물금고 · 습득물 '+x.ch.length+'건<span class="tip">줄을 누르면 판정이 펼쳐집니다</span></h4>'
     + (mine ? '<p class="cmeta chestnote">'+mine+'</p>' : "")
     + '<ul>'
     + x.ch.map(function(c){
@@ -1364,34 +1373,39 @@ function chestHTML(x){
           ? '<a class="ilink" href="codex.html?v=item&q='+encodeURIComponent(c.item)+'">'
               +esc(c.item)+'</a> <span class="cmeta">('+esc(c.cat)+')</span>'
           : (c.gold? c.gold.toLocaleString()+'G' : '내용 미지정');
-        var bits=[], checks=[], lv=curLv(x)[0];
-        bits.push(esc('시작 '+hhmm(c.at)+' 후'));
+        /* 줄은 접어 둔다(2026-12-09 제작자 «금고 줄도 접자») — 요약(sum)에는 시각 · 등장 · 발견(습득) · 해제 숫자 · «함정 있음» 만,
+           아이템 값 · 판정 줄 · 내 도둑별 확률 · 계산기 링크는 펼친 안에. 함정 줄(trapLine)과 같은 꼴 */
+        var bits=[], checks=[], lv=curLv(x)[0], sum=[hhmm(c.at)];
         /* 등장 — 금고가 «뜨는지» 부터(원리 §10). 통찰 이벤트면 리더 판정(확정선 = 레벨 + 보정 + 10 · 맨 2d6 끼리),
            빈도가 «항상» 이 아니면 그 틱의 등급 추첨(한 번뿐)을 곱한다. 리더 후보 %는 둘을 곱한 값. */
         /* 같은 시각에 먼저 뽑히는 금고 · 열쇠 조건(앞 사건이 떴을/안 떴을 때만)은 «조건» 줄로 · 확률에도 곱한다(2026-10-27) */
         checks=checks.concat(appearChecks(c, lv));
+        /* 등장 숫자가 있어도 빈도 · 조건이 붙으면 «늘 뜨진 않음» 을 같이 적는다 — «등장 42» 만 보이면 «리더 현자 42 면 확정» 으로 읽힌다(빈도 «가끔» 은 9.4%) */
+        if(isNever(c.cx)) sum.push('이 시각엔 안 뜸');
+        else { if(c.ins) sum.push('등장 '+appearLine(lv, c));
+               if(freqOf(c)[0]<1 || (c.cx && c.cx.length)) sum.push('늘 뜨진 않음'); }
         /* 확정선 = 지금 의뢰 레벨(클리어 보너스 포함) + 난이도 + 9 — 원리 §8. «난이도» 는 이미 이 숫자 안에 있어 따로 안 적는다.
            습득물은 내 값에 +6 이 붙어 3 · 발견값 0 이면 굴리지 않고 줍는다. 해제는 난이도 0 이면 판정 자체가 없다.
            발견 · 해제는 한 줄씩 — 그 바로 아래에 내 도둑마다의 확률(2026-10-09 제작자: «발견 해제 부분 줄바꿈 필요») */
         var showTh = c.src==="금고" && THIEVES && THIEVES.top.length;
-        if(c.src==="금고"){ var fl=lv+(c.fv||0)+9; checks.push(chkLine('발견 '+fl, chestNeed(fl,"통찰",thiefRef,refSel()), showTh? thiefCell("found", lv+(c.fv||0)) : "")); }
-        else if(c.fv){ var sl=lv+c.fv+3; checks.push(chkLine('습득 '+sl, chestNeed(sl,"통찰",thiefRef,refSel()), "")); }
-        else checks.push(chkLine('늘 주움', '판정 없음', ""));
-        if(c.ud){ var ul=lv+c.ud+9; checks.push(chkLine('해제 '+ul, chestNeed(ul,"재주",thiefRef,refSel()), showTh? thiefCell("unlock", lv+c.ud) : "")); }
+        if(c.src==="금고"){ var fl=lv+(c.fv||0)+9; checks.push(chkLine('발견 '+fl, chestNeed(fl,"통찰",thiefRef,refSel()), showTh? thiefCell("found", lv+(c.fv||0)) : "")); sum.push('발견 '+fl); }
+        else if(c.fv){ var sl=lv+c.fv+3; checks.push(chkLine('습득 '+sl, chestNeed(sl,"통찰",thiefRef,refSel()), "")); sum.push('습득 '+sl); }
+        else { checks.push(chkLine('늘 주움', '판정 없음', "")); sum.push('늘 주움'); }
+        if(c.ud){ var ul=lv+c.ud+9; checks.push(chkLine('해제 '+ul, chestNeed(ul,"재주",thiefRef,refSel()), showTh? thiefCell("unlock", lv+c.ud) : "")); sum.push('해제 '+ul); }
         else if(c.src==="금고") checks.push(chkLine('해제', '판정 없음', ""));
         if(c.cv)  bits.push(esc('제작등급 '+c.cv));
-        if(c.trap) bits.push(esc('함정 있음'));
+        if(c.trap){ bits.push(esc('함정 있음')); sum.push('함정 있음'); }
         var line = itemLine(it);
         // 계산기 «금고 확률» 탭을 새 창으로 — 이 금고의 지금 퀘스트 레벨 · 발견값 · 해제 난이도를 채워서
         var calc = c.src==="금고"
           ? '<a class="calcl" target="_blank" rel="noopener" href="calc.html?v=chest&lv='+lv+'&f='+(c.fv||0)+'&u='+(c.ud||0)
               +'&nm='+encodeURIComponent(c.item || (c.gold? c.gold.toLocaleString()+'G' : ''))+'">파티로 확률 계산 ↗</a>'
           : "";
-        return '<li><b>'+(c.src==="금고"?'<em class="tag t-chest">금고</em>':'<em class="tag t-find">습득</em>')
-          + what+'</b>'
+        return '<li><details class="vaultd"><summary class="tsum">'+(c.src==="금고"?'<em class="tag t-chest">금고</em>':'<em class="tag t-find">습득</em>')
+          + '<span class="tsn">'+what+'</span><span class="tsm">'+esc(sum.join(" · "))+'</span></summary><div class="tbody">'
           + (line? '<span class="cmeta ispec">'+line+'</span>' : "")
           + itemSp(it)
-          + '<span class="cmeta">'+bits.join(" · ")+'</span>'+checks.join("")+calc+'</li>'; }).join("")
+          + (bits.length? '<span class="cmeta">'+bits.join(" · ")+'</span>' : "")+checks.join("")+calc+'</div></details></li>'; }).join("")
     + '</ul>'+note+'</div>';
 }
 
@@ -1788,7 +1802,11 @@ el("out").addEventListener("change",function(e){
   Array.prototype.forEach.call(el("out").querySelectorAll(".row.open"), function(row){
     var d=row.nextElementSibling, id=row.getAttribute("data-id");
     if(!d || !d.classList.contains("detail")) return;
+    /* 다시 그리면 펼쳐 둔 줄(금고 · 함정 · 판정 방식)이 접힌다 — 기준 레벨을 고른 바로 그 줄이 닫혀 버린다. 펼친 자리를 기억했다가 다시 편다 */
+    var was=Array.prototype.map.call(d.querySelectorAll("details"), function(z){ return z.open; });
     for(var i=0;i<D.quests.length;i++) if(D.quests[i].i===id){ d.outerHTML=detailHTML(D.quests[i]); break; }
+    var nd=row.nextElementSibling, zs=(nd && nd.classList.contains("detail")) ? nd.querySelectorAll("details") : [];
+    if(zs.length===was.length) Array.prototype.forEach.call(zs, function(z,k){ if(was[k]) z.open=true; });
   });
 });
 el("out").addEventListener("keydown",function(e){
